@@ -1,0 +1,190 @@
+{
+ "fixtures": {
+  "**/api/brain/learnings": {
+   "gate": "verify",
+   "verify_after": 2,
+   "items": [
+    {
+     "id": "l0",
+     "state": "proposed",
+     "tickets": [
+      "E20-T0"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "A failed fetch is not researched, not no website; defer those rows."
+    },
+    {
+     "id": "l1",
+     "state": "proposed",
+     "tickets": [
+      "E20-T1"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "When a catalog edit puts free text in a phone field, check how the UI renders it, because a value like A / B breaks a tel: link. Guard it in the apply step."
+    },
+    {
+     "id": "l2",
+     "state": "proposed",
+     "tickets": [
+      "E20-T2"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "A failed fetch is not researched, not no website; defer those rows."
+    },
+    {
+     "id": "l3",
+     "state": "proposed",
+     "tickets": [
+      "E20-T3"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "When a catalog edit puts free text in a phone field, check how the UI renders it, because a value like A / B breaks a tel: link. Guard it in the apply step."
+    },
+    {
+     "id": "l4",
+     "state": "proposed",
+     "tickets": [
+      "E20-T4"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "A failed fetch is not researched, not no website; defer those rows."
+    },
+    {
+     "id": "l5",
+     "state": "proposed",
+     "tickets": [
+      "E20-T5"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "When a catalog edit puts free text in a phone field, check how the UI renders it, because a value like A / B breaks a tel: link. Guard it in the apply step."
+    },
+    {
+     "id": "l6",
+     "state": "proposed",
+     "tickets": [
+      "E20-T6"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "A failed fetch is not researched, not no website; defer those rows."
+    },
+    {
+     "id": "l7",
+     "state": "proposed",
+     "tickets": [
+      "E20-T7"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "When a catalog edit puts free text in a phone field, check how the UI renders it, because a value like A / B breaks a tel: link. Guard it in the apply step."
+    },
+    {
+     "id": "l8",
+     "state": "proposed",
+     "tickets": [
+      "E20-T8"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "A failed fetch is not researched, not no website; defer those rows."
+    },
+    {
+     "id": "l9",
+     "state": "proposed",
+     "tickets": [
+      "E20-T9"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "When a catalog edit puts free text in a phone field, check how the UI renders it, because a value like A / B breaks a tel: link. Guard it in the apply step."
+    },
+    {
+     "id": "l10",
+     "state": "proposed",
+     "tickets": [
+      "E20-T10"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "A failed fetch is not researched, not no website; defer those rows."
+    },
+    {
+     "id": "l11",
+     "state": "proposed",
+     "tickets": [
+      "E20-T11"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "When a catalog edit puts free text in a phone field, check how the UI renders it, because a value like A / B breaks a tel: link. Guard it in the apply step."
+    },
+    {
+     "id": "l12",
+     "state": "proposed",
+     "tickets": [
+      "E20-T12"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "A failed fetch is not researched, not no website; defer those rows."
+    },
+    {
+     "id": "l13",
+     "state": "proposed",
+     "tickets": [
+      "E20-T13"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "When a catalog edit puts free text in a phone field, check how the UI renders it, because a value like A / B breaks a tel: link. Guard it in the apply step."
+    },
+    {
+     "id": "l14",
+     "state": "proposed",
+     "tickets": [
+      "E20-T14"
+     ],
+     "agents": [
+      "researcher"
+     ],
+     "how": "",
+     "text": "A failed fetch is not researched, not no website; defer those rows."
+    }
+   ]
+  }
+ }
+}

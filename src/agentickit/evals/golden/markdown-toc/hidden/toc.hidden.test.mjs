@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+const { slugify, toc } = await import(pathToFileURL(path.join(process.env.REPO, 'src', 'toc.js')).href);
+
+test('slugify basics', () => { assert.equal(slugify('Hello, World!'), 'hello-world'); assert.equal(slugify('C++ & Rust'), 'c--rust'); assert.equal(slugify('snake_case-and-kebab'), 'snake_case-and-kebab'); });
+test('slugify unicode', () => { assert.equal(slugify('Café 2024'), 'café-2024'); assert.equal(slugify('Привет мир'), 'привет-мир'); });
+test('slugify keeps hyphen runs and edges', () => { assert.equal(slugify(' a - b '), '-a---b-'); assert.equal(slugify('`code` *em*'), 'code-em'); });
+test('simple toc', () => assert.equal(toc('# A\n## B\n## C\n# D'), '- [A](#a)\n  - [B](#b)\n  - [C](#c)\n- [D](#d)'));
+test('no headings', () => { assert.equal(toc('just text'), ''); assert.equal(toc(''), ''); });
+test('hashtag is not a heading; 7 hashes is not a heading', () => assert.equal(toc('#tag\n####### seven\n# Real'), '- [Real](#real)'));
+test('leading spaces up to 3', () => assert.equal(toc('   # Three\n    # Four'), '- [Three](#three)'));
+test('closing hashes removed', () => assert.equal(toc('## Title ##\n## C#'), '- [Title](#title)\n- [C#](#c)'));
+test('empty heading skipped', () => assert.equal(toc('#\n# \n# X'), '- [X](#x)'));
+test('code fences are skipped', () => assert.equal(toc('# In\n```\n# not\n~~~\n# still not\n```\n## Out\n~~~~\n# no\n```\n~~~~\n# Yes'), '- [In](#in)\n  - [Out](#out)\n- [Yes](#yes)'));
+test('duplicates get -1, -2', () => assert.equal(toc('# Intro\n## Intro\n## Intro'), '- [Intro](#intro)\n  - [Intro](#intro-1)\n  - [Intro](#intro-2)'));
+test('duplicates count headings outside the range', () => assert.equal(toc('# Setup\n## Setup\n### Setup', { minLevel: 2 }), '- [Setup](#setup-1)\n  - [Setup](#setup-2)'));
+test('indent relative to the smallest listed level', () => assert.equal(toc('### Deep\n#### Deeper\n## Up', { minLevel: 2 }), '  - [Deep](#deep)\n    - [Deeper](#deeper)\n- [Up](#up)'));
+test('maxLevel', () => assert.equal(toc('# A\n## B\n### C', { maxLevel: 2 }), '- [A](#a)\n  - [B](#b)'));
+test('CRLF input', () => assert.equal(toc('# A\r\n## B\r\n'), '- [A](#a)\n  - [B](#b)'));

@@ -1,0 +1,23 @@
+budget:
+  enabled: false               # afk budget on|off|status
+  max_agent_runs_per_5h: 60
+
+git:
+  merge_mode: kit              # v0.23: the daemon runs the pre-merge checks and merges itself ($0) — `agent` = a git-agent session merges
+
+queue:
+  paused: false                # afk queue pause|resume (blocks new + scheduled tasks)
+
+worktree:
+  per_ticket: true             # each ticket task runs in its own git worktree (removed after it lands)
+                               # (concurrent tickets per module); false = one module worktree
+
+webhook:
+  # Fired when a task completes/fails/cancels. http(s) URL (POSTed a JSON task
+  # summary) OR a local shell command (JSON in $AGENTICKIT_EVENT). Empty = off.
+  # Lets external automations subscribe instead of polling /api/tasks.
+  on_task_completed: ""
+
+retention:
+  max_events: 20000            # pruned on daemon startup — one native run logs thousands
+  max_tasks: 500

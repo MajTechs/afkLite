@@ -1,0 +1,6 @@
+{
+  "title": "Token bucket + sliding window with a fake clock",
+  "tier": "standard",
+  "runtime": "node",
+  "timeout_min": 45
+}

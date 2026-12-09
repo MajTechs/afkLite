@@ -1,0 +1,7 @@
+{
+  "title": "Todo app with an undoable store (UI + module)",
+  "tier": "standard",
+  "runtime": "node",
+  "timeout_min": 45,
+  "ui": "ui_test.py"
+}

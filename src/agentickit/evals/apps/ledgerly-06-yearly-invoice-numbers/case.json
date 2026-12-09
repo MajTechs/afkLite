@@ -1,0 +1,39 @@
+{
+  "title": "Invoice numbers INV-<year>-<nnnn>, restarting each year",
+  "lang": "python",
+  "app": "ledgerly",
+  "kind": "change",
+  "trap": null,
+  "check": "{py} -m unittest discover -s tests -q",
+  "test_hint": "{py} -m unittest discover -s tests",
+  "fail_to_pass": [
+    {
+      "id": "TestYearlyNumbers.test_number_contains_year",
+      "cmd": "{py} -m unittest -q tests._hidden_06.TestYearlyNumbers.test_number_contains_year"
+    },
+    {
+      "id": "TestYearlyNumbers.test_restarts_each_year",
+      "cmd": "{py} -m unittest -q tests._hidden_06.TestYearlyNumbers.test_restarts_each_year"
+    },
+    {
+      "id": "TestYearlyNumbers.test_legacy_numbers_still_work",
+      "cmd": "{py} -m unittest -q tests._hidden_06.TestYearlyNumbers.test_legacy_numbers_still_work"
+    },
+    {
+      "id": "TestYearlyNumbers.test_cli_uses_new_numbers",
+      "cmd": "{py} -m unittest -q tests._hidden_06.TestYearlyNumbers.test_cli_uses_new_numbers"
+    }
+  ],
+  "trap_tests": [],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "{py} -m unittest discover -s tests -q"
+    }
+  ],
+  "never_touch": [],
+  "timeout_min": 45,
+  "replaces_tests": [
+    "tests/test_invoices.py"
+  ]
+}

@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>brain · afkLite</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2304070a'/%3E%3Ccircle cx='20' cy='20' r='5' fill='none' stroke='%23ffb547' stroke-width='2'/%3E%3Ccircle cx='9' cy='12' r='3' fill='%235ce1ff'/%3E%3Ccircle cx='31' cy='11' r='3' fill='%237ee2a8'/%3E%3Ccircle cx='29' cy='30' r='3' fill='%23c79bff'/%3E%3Cpath d='M11 13 L17 18 M29 12 L23 18 M27 28 L23 23' stroke='%235ce1ff' stroke-width='1.5'/%3E%3C/svg%3E">
+<script>(function () { try { if (localStorage.getItem('af-theme') === 'light') document.documentElement.classList.add('light'); if (localStorage.getItem('af-calm') === 'on') document.documentElement.classList.add('calm'); } catch (e) {} })();</script>
+<style>
+  /* v0.31 brain page (locked design W1): the vault as a 3D cosmic web fills the page; the access log
+     and vitals live behind the right-edge dock. Reads come from the agents' own Read / Grep / Edit calls already
+     in the event log, writes also from the kit's own filing — nothing extra is recorded for this page. */
+  @font-face { font-family: 'Geist'; src: url('/static/fonts/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Geist Mono'; src: url('/static/fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: 'Rajdhani'; src: url('/static/fonts/Rajdhani-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'Rajdhani'; src: url('/static/fonts/Rajdhani-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  :root { color-scheme: dark; --bg: #04070a; --a: #0b1218; --b: #070a0e; --line: #13202a; --line2: #1e3340; --edge: #5ce1ff55; --text: #e4eef3; --soft: #a9c4cf; --mute: #6fa8bd; --dim: #3a5262; --bar: #0f1d26;
+          --amber: #ffb547; --cyan: #5ce1ff; --green: #7ee2a8; --red: #ff7a5c; --red2: #ff9c84; --purple: #c79bff; --yellow: #ffd84d; --read: #7fb3e6; --node: #0b1820;
+          --clash-a: #1c0d0a; --clash-b: #0a0708; --clash-line: #3d1d16; --rise: #12303d; }
+  html.light { color-scheme: light; --bg: #e8eaee; --a: #ffffff; --b: #f3f5f8; --line: #cdd2da; --line2: #acb4bf; --edge: #0b7a9944; --text: #181c23; --soft: #3e4550; --mute: #565d69; --dim: #9aa3ae; --bar: #dde1e7;
+          --amber: #95580a; --cyan: #096a85; --green: #157040; --red: #c62828; --red2: #b3261e; --purple: #7b3fbf; --yellow: #8a6a00; --read: #1f5fbf; --node: #ffffff;
+          --clash-a: #fff3ef; --clash-b: #fffaf8; --clash-line: #f0c4b6; --rise: #dff3f9; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #010204; color: var(--text); font-family: 'Geist', 'Segoe UI', system-ui, sans-serif; font-size: 13px; }
+  a { color: var(--cyan); text-decoration: none; } a:hover { text-decoration: underline; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .mono { font-family: 'Geist Mono', Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .hl { font-family: 'Rajdhani', 'Geist', sans-serif; font-weight: 600; letter-spacing: .16em; font-size: 12px; text-transform: uppercase; color: var(--mute); }
+  .mut { color: var(--mute); }
+  /* the web: always on a night-sky canvas, so the overlays on it use the dark palette in both themes */
+  #web { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .ov { --text: #e4eef3; --soft: #a9c4cf; --mute: #6fa8bd; --line2: #1e3340; --cyan: #5ce1ff; --amber: #ffb547; color: var(--text); }
+  header.ov { position: fixed; left: 0; right: 52px; top: 0; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 14px 22px; background: linear-gradient(180deg, rgba(1,2,4,.9), rgba(1,2,4,0)); flex-wrap: wrap; }
+  .word { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: .2em; color: #ffb547; }
+  .tb { height: 30px; padding: 0 11px; border: 1px solid #16303d; border-radius: 4px; background: rgba(1,3,5,.7); color: #b9d8e3; font: 500 12px 'Geist', sans-serif; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .tb:hover { border-color: #ffb547; color: #ffb547; text-decoration: none; } .tb.on { border-color: rgba(92,225,255,.6); color: #5ce1ff; } .tb.go { background: #ffb547; color: #140c00; border-color: transparent; font-weight: 600; }
+  .tb:focus-visible, .fc:focus-visible, .dk:focus-visible { outline: 2px solid #5ce1ff; outline-offset: 2px; }
+  select.tb { appearance: none; padding-right: 22px; background-image: linear-gradient(45deg, transparent 50%, #6fa8bd 50%), linear-gradient(135deg, #6fa8bd 50%, transparent 50%); background-position: right 11px top 13px, right 7px top 13px; background-size: 4px 4px; background-repeat: no-repeat; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid #1e3340; background: rgba(1,3,5,.6); color: #a9c4cf; font-family: 'Geist Mono', monospace; font-size: 11px; white-space: nowrap; max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
+  #ttl { position: fixed; left: 24px; top: 62px; z-index: 2; pointer-events: none; font-family: 'Geist Mono', monospace; font-size: 11px; color: #7d9aa6; max-width: 60vw; }
+  #tools { position: fixed; right: 74px; top: 62px; z-index: 2; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  #tools .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  #find { height: 30px; width: 220px; border-radius: 4px; border: 1px solid #16303d; background: rgba(1,3,5,.7); color: #e4eef3; padding: 0 10px; font: 12px 'Geist Mono', monospace; }
+  #bl { position: fixed; left: 24px; bottom: 22px; z-index: 2; display: flex; flex-direction: column; gap: 10px; max-width: calc(100vw - 520px); }
+  .fc { height: 28px; padding: 0 10px; border: 1px solid #16303d; border-radius: 14px; background: rgba(1,3,5,.7); color: #cfe4ec; font: 500 11px 'Geist Mono', monospace; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fc:hover { border-color: #6fa8bd; } .fc i { width: 8px; height: 8px; border-radius: 50%; flex: none; } .fc .n { color: #6fa8bd; }
+  #glow { width: 160px; accent-color: #5ce1ff; } .lgd { display: flex; gap: 16px; flex-wrap: wrap; font-family: 'Geist Mono', monospace; font-size: 11px; color: #a9c4cf; }
+  #gtip { position: fixed; pointer-events: none; display: none; z-index: 6; max-width: 320px; padding: 8px 10px; border-radius: 6px; border: 1px solid #1e3340; background: rgba(2,6,9,.94); font-size: 12px; color: #e4eef3; }
+  #gtip b { font-family: 'Geist Mono', monospace; font-weight: 500; display: block; margin-bottom: 3px; } #gtip span { color: #6fa8bd; font-family: 'Geist Mono', monospace; font-size: 11px; }
+  /* details card (W1): what the selected note or folder is, its links, who reads it */
+  #note { position: fixed; right: 74px; top: 140px; width: 340px; max-height: calc(100vh - 170px); overflow-y: auto; z-index: 4; padding: 14px 16px; border: 1px solid #16303d; border-radius: 4px; background: rgba(2,6,9,.9); display: flex; flex-direction: column; gap: 10px; transition: right .25s ease; }
+  body.drawer #note { right: 494px; }
+  #note > * { flex: none; }
+  #note .k3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-family: 'Geist Mono', monospace; } #note .k3 span { display: block; font-size: 11px; color: #6fa8bd; } #note .k3 b { font-weight: 400; font-size: 20px; }
+  #note h3 { margin: 0; font: 500 16px 'Geist Mono', monospace; color: #ffffff; word-break: break-all; } #note .p { font-family: 'Geist Mono', monospace; font-size: 11px; color: #6fa8bd; word-break: break-all; }
+  #note pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: 'Geist Mono', monospace; font-size: 12px; line-height: 1.5; color: #a9c4cf; background: #0a141b; border-radius: 4px; padding: 10px; max-height: 200px; overflow: auto; }
+  #note .lk { display: flex; flex-direction: column; gap: 5px; } #note .lk .fc { border-radius: 4px; justify-content: flex-start; } #note .lk .fc.in { border-style: dashed; }
+  #note .acc { font-size: 12px; display: grid; grid-template-columns: 64px 80px minmax(0, 1fr); gap: 8px; padding: 3px 0; border-top: 1px solid #13202a; } #note .acc span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* right-edge dock + drawer (same pattern as the dashboard) */
+  #dock { position: fixed; right: 0; top: 0; bottom: 0; width: 52px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 74px; background: rgba(1,3,5,.82); border-left: 1px solid #0f1c24; }
+  .dk { position: relative; width: 40px; padding: 12px 0; border-radius: 4px; color: #6fa8bd; font: 600 11px 'Rajdhani', sans-serif; letter-spacing: .2em; writing-mode: vertical-rl; transform: rotate(180deg); border: 1px solid transparent; }
+  .dk:hover { color: #e4eef3; border-color: #16303d; } .dk.on { color: #5ce1ff; border-color: rgba(92,225,255,.5); background: rgba(92,225,255,.06); }
+  .dk b { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%) rotate(180deg); writing-mode: horizontal-tb; min-width: 16px; height: 16px; border-radius: 8px; background: #ff7a5c; color: #140c00; font: 600 11px 'Geist Mono', monospace; letter-spacing: 0; display: grid; place-items: center; padding: 0 4px; }
+  #drawer { position: fixed; right: 52px; top: 0; bottom: 0; width: 430px; z-index: 4; background: linear-gradient(180deg, var(--a), var(--b)); border-left: 1px solid var(--line); transform: translateX(110%); transition: transform .25s ease; display: flex; flex-direction: column; }
+  body.drawer #drawer { transform: none; } html.calm #drawer, html.calm #note { transition: none; }
+  #drawer .dh { display: flex; align-items: center; gap: 8px; padding: 16px 16px 8px; } #drawer .db { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; overscroll-behavior: contain; }
+  .btn { height: 28px; padding: 0 10px;  border: 1px solid var(--line2); color: var(--soft); font-size: 12px; display: inline-flex; align-items: center; white-space: nowrap; }
+  .btn:hover { border-color: var(--mute); color: var(--text); text-decoration: none; } .btn.on { border-color: var(--cyan); color: var(--cyan); } .btn.go { background: var(--amber); color: #140c00; border-color: transparent; font-weight: 600; } html.light .btn.go { color: #ffffff; }
+  select.btn { background: transparent; }
+  .tile { position: relative; border-radius: 10px; background: color-mix(in srgb, var(--b) 60%, transparent); border: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; min-width: 0; }
+  .th { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; } .th .mono { font-size: 11px; color: var(--mute); }
+  .r { display: grid; grid-template-columns: 58px 112px 50px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 7px 4px; border-top: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .r > * { min-width: 0; } .r .t { font-size: 12px; color: var(--mute); font-family: 'Geist Mono', monospace; } .r .a { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; } .r .a .an { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .r .a i { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--ac); box-shadow: 0 0 6px var(--ac); }
+  .r .op { font-family: 'Geist Mono', monospace; font-size: 11px; } .r .op.READ { color: var(--read); } .r .op.WRITE { color: var(--red2); } .r .op.SEARCH { color: var(--soft); }
+  .r .n { display: flex; flex-direction: column; gap: 2px; } .r .n b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .r .n span { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r .w { display: none; } .r.new { animation: rise .7s ease both; } .r:hover { background: color-mix(in srgb, var(--rise) 50%, transparent); }
+  @keyframes rise { from { opacity: 0; transform: translateY(-8px); background: var(--rise); } to { opacity: 1; transform: none; background: transparent; } }
+  @keyframes ring { 0% { box-shadow: 0 0 0 0 #ff7a5c55 } 100% { box-shadow: 0 0 0 8px #ff7a5c00 } } @keyframes pulse { 0%, 100% { opacity: .5 } 50% { opacity: 1 } }
+  .pulse { animation: pulse 2s ease-in-out infinite; }
+  #clash.hot { background: linear-gradient(160deg, var(--clash-a) 0%, var(--clash-b) 70%); border-color: var(--clash-line); animation: ring 2.2s ease-out infinite; gap: 8px; } #clash.hot .hl { color: var(--red2); }
+  .vit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .vit .n { font-family: 'Geist Mono', monospace; font-size: 24px; } .vit .l { font-size: 11px; color: var(--mute); }
+  .bud { display: grid; grid-template-columns: 86px minmax(0, 1fr) 54px; gap: 10px; align-items: center; padding: 3px 0; } .bud .k { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bud .b { height: 5px; background: var(--bar); border-radius: 3px; overflow: hidden; } .bud .b i { display: block; height: 100%; border-radius: 3px; background: var(--ac); box-shadow: 0 0 6px var(--ac); transition: width .9s ease; }
+  .bud .v { font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--soft); text-align: right; }
+  #hm { display: grid; grid-template-columns: repeat(42, minmax(0, 1fr)); grid-template-rows: repeat(2, 10px); grid-auto-flow: column; gap: 2px; } #hm div { border-radius: 2px; }
+
+  .empty { color: var(--mute); font-size: 12px; line-height: 1.5; padding: 10px 6px; }
+  #toasts { position: fixed; right: 70px; bottom: 20px; display: flex; flex-direction: column; gap: 6px; z-index: 9; }
+  .toast { border-left: 3px solid var(--amber); padding: 6px 10px; border-radius: 6px; font-size: 12px; background: var(--a); box-shadow: 0 12px 32px #0006; } .toast.ok { border-left-color: var(--green); } .toast.err { border-left-color: var(--red); }
+  html.calm .pulse, html.calm .r.new, html.calm #clash.hot { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) { .pulse, .r.new, #clash.hot, #drawer, #note { animation: none !important; transition: none !important; } }
+  @media (max-width: 1100px) { #ttl { display: none; } #tools { top: 112px; } #bl { max-width: calc(100vw - 90px); } #note { top: auto; bottom: 150px; max-height: 45vh; } #drawer { width: min(430px, calc(100vw - 52px)); } body.drawer #note { display: none; } }
+
+  /* v0.35 glass */
+  html, body { background: transparent; }
+  #web { z-index: 0; }
+  header.ov { background: none; }
+  header.ov { background: linear-gradient(180deg, rgb(10 12 16 / .55), rgb(10 12 16 / 0)); }
+  .tb, .fc, .chip, #find { background: var(--gl-bg); border-color: var(--gl-line);  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  #note, #drawer { background: var(--gl-bg); border: 1px solid var(--gl-line); backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); box-shadow: inset 0 1px 0 var(--gl-hi), var(--gl-shadow); }
+  #note { border-radius: var(--gl-r); } #drawer { border-radius: var(--gl-r) 0 0 var(--gl-r); }
+  #dock { background: var(--gl-bg); border-left: 1px solid var(--gl-line); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  #bl { padding: 12px 14px; background: var(--gl-bg); border: 1px solid var(--gl-line); border-radius: var(--gl-r); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%); box-shadow: inset 0 1px 0 var(--gl-hi), var(--gl-shadow); }
+
+  /* v0.36.1 light theme: the web is ink on paper, so the overlays use the light palette too */
+  html.light .ov { --text: #181c23; --soft: #3e4550; --mute: #565d69; --line2: #acb4bf; --cyan: #096a85; --amber: #95580a; }
+  html.light header.ov { background: linear-gradient(180deg, rgb(243 243 246 / .85), rgb(243 243 246 / 0)); }
+  html.light .word { color: #95580a; }
+  html.light .tb, html.light .fc, html.light .chip, html.light #find { color: #2b323c; border-color: rgb(21 23 28 / .14); }
+  html.light .tb:hover { border-color: #95580a; color: #95580a; } html.light .tb.on { border-color: #096a85; color: #096a85; }
+  html.light .tb.go { background: #95580a; color: #fff; }
+  html.light .fc:hover { border-color: #565d69; } html.light .fc .n, html.light #gtip span { color: #565d69; }
+  html.light #ttl { color: #4a5262; } html.light .lgd { color: #3e4550; } html.light #glow { accent-color: #096a85; }
+  html.light #find::placeholder { color: #6b7380; }
+  html.light #gtip { background: rgb(255 255 255 / .96); border-color: #cdd2da; color: #181c23; box-shadow: 0 8px 24px rgb(20 30 50 / .12); }
+  html.light #note h3 { color: #10151c; } html.light #note .p, html.light #note .k3 span { color: #565d69; }
+  html.light #note pre { color: #2b323c; background: rgb(255 255 255 / .7); } html.light #note .acc { border-top-color: #e1e5ea; }
+  html.light .dk { color: #4a5262; } html.light .dk:hover { color: #181c23; border-color: #cdd2da; } html.light .dk.on { color: #096a85; border-color: rgb(9 106 133 / .45); background: rgb(9 106 133 / .06); }
+  html.light .tb:focus-visible, html.light .fc:focus-visible, html.light .dk:focus-visible { outline-color: #096a85; }
+
+  /* v0.37 responsive */
+  @media (min-width: 2200px) { html { zoom: 1.25; } } @media (min-width: 3200px) { html { zoom: 1.5; } }
+  @media (max-width: 767px) {
+    header.ov { right: 0; padding: 10px 12px; gap: 8px; } #c-vault, #b-vault { display: none !important; }
+    #ttl { display: none; } #tools { top: 58px; left: 12px; right: 12px; align-items: stretch; } #tools .row { justify-content: flex-start; }
+    #tools .row:first-child { display: none; } #find { width: auto; flex: 1 1 140px; }
+    .tb, .fc { min-height: 36px; }
+    #bl { left: 8px; right: 8px; bottom: 60px; max-width: none; padding: 10px; } #bl > div:first-child { max-height: 76px; overflow-y: auto; } #bl .lgd > span:last-child { display: none; }
+    #dock { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 52px; flex-direction: row; justify-content: space-around; padding: 6px; border-left: 0; border-top: 1px solid var(--gl-line); }
+    .dk { writing-mode: horizontal-tb; transform: none; width: auto; padding: 8px 12px; } .dk b { transform: translateX(-50%); }
+    #drawer { right: 0; left: 0; width: auto; bottom: 52px; border-radius: var(--gl-r) var(--gl-r) 0 0; transform: translateY(110%); top: 30vh; } body.drawer #drawer { transform: none; }
+    #note { left: 8px; right: 8px; width: auto; top: auto; bottom: 150px; max-height: 45vh; } body.drawer #note { display: none; }
+    #glass-bg i { animation: none !important; }
+  }
+  /* v0.56.4 one button: a pill with a border you can see. Coloured variants (on / ok / no / go) keep their colour */
+  :root { --btn-line: rgb(255 255 255 / .26); --btn-line-h: rgb(255 255 255 / .5); --btn-bg: rgb(255 255 255 / .04); }
+  html.light { --btn-line: rgb(11 20 26 / .28); --btn-line-h: rgb(11 20 26 / .55); --btn-bg: rgb(255 255 255 / .6); }
+  .btn, .tb, .fc, #dr-x {  border-width: 1px !important; border-style: solid !important; }
+  .btn:not(.on):not(.ok):not(.no):not(.go):not(.primary):not(.warn):not(.bad), .tb:not(.on):not(.ok):not(.no):not(.go):not(.primary):not(.warn):not(.bad), .fc:not(.on):not(.ok):not(.no):not(.go):not(.primary):not(.warn):not(.bad), #dr-x:not(.on):not(.ok):not(.no):not(.go):not(.primary):not(.warn):not(.bad) { border-color: var(--btn-line) !important; background-color: var(--btn-bg) !important; }
+  .btn:not(.on):not(.ok):not(.no):not(.go):not(.primary):not(.warn):not(.bad):hover, .tb:not(.on):not(.ok):not(.no):not(.go):not(.primary):not(.warn):not(.bad):hover, .fc:not(.on):not(.ok):not(.no):not(.go):not(.primary):not(.warn):not(.bad):hover, #dr-x:not(.on):not(.ok):not(.no):not(.go):not(.primary):not(.warn):not(.bad):hover { border-color: var(--btn-line-h) !important; }
+</style>
+<link rel="stylesheet" href="/static/kit.css?v=0.73.13">
+</head>
+<body>
+<canvas id="web" role="img" aria-label="The brain as a 3D web: one hub per folder, notes around their folder, links as fibre bundles brightest near their notes. Drag to rotate, scroll to zoom, hover a note to hold the web and see its links, click to open it, double-click to reset."></canvas>
+<header class="ov afkbar">
+  <a class="afk-brand" href="/" aria-label="afkLite — dashboard"><svg class="brand-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--cyan, #5ce1ff)" stroke-width="1.5" opacity=".6"/><circle cx="20" cy="20" r="12" fill="none" stroke="var(--amber, #ffb547)" stroke-width="2" stroke-dasharray="3 3"/><circle cx="20" cy="20" r="6" fill="var(--cyan, #5ce1ff)"/></svg></a>
+  <nav class="afk-nav d1nav" aria-label="pages"><a class="np" href="/">DASHBOARD</a><a class="np" href="/brain">BRAIN</a></nav>
+  <div class="afk-mid">
+    <span class="chip afk-opt" data-p="4" id="c-live"><span class="pulse" style="color:var(--green)">●</span> live</span>
+    <span class="chip afk-opt" data-p="6" id="c-vault" hidden>.brain/ · vault</span>
+  </div>
+  <span class="afk-sp"></span>
+  <div class="afk-acts">
+    <a class="tb" id="b-vault" data-p="5" href="#" hidden>open vault ↗</a>
+  </div>
+</header>
+<div id="ttl" class="ov"></div>
+<div id="tools" class="ov">
+  <div class="row"><span id="styles" class="row"></span><button type="button" class="tb" id="b-auto">auto-rotate</button><button type="button" class="tb" id="b-reset" title="double-click the web does the same">reset view</button></div>
+  <div class="row"><input id="find" list="g-list" placeholder="find a note…" aria-label="find a note"><datalist id="g-list"></datalist>
+    <button type="button" class="tb on" data-kind="link" title="[[wikilinks]] and markdown links — what Obsidian draws">links</button><button type="button" class="tb on" data-kind="mention" title="a note's path named in another note's text (drawn dashed)">mentions</button><button type="button" class="tb on" data-kind="ticket" title="notes about the same ticket, joined to its run log">tickets</button>
+    <select class="tb" id="g-size" aria-label="notes shown"><option value="80">80 notes</option><option value="160" selected>160 notes</option><option value="300">300 notes</option><option value="600">600 notes</option></select></div>
+</div>
+<div id="bl" class="ov">
+  <div id="folders" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  <label style="display:flex;gap:10px;align-items:center;font-family:'Geist Mono',monospace;font-size:11px;color:var(--soft)" class="ov"><span>glow near nodes</span><input type="range" id="glow" min="0" max="1" step="0.05" value="0.6"><span id="glow-v">60%</span></label>
+  <div class="lgd"><span style="color:var(--cyan)">● read</span><span style="color:var(--amber)">● write</span><span style="color:var(--purple)">● search</span><span>light runs along a link when an agent reads, writes or searches that note · ring = touched in the last 15 min</span></div>
+</div>
+<aside id="note" class="ov" hidden aria-live="polite"></aside>
+<div id="gtip"></div>
+<nav id="dock" aria-label="brain panels"><button type="button" class="dk" data-p="log">ACCESS LOG<b id="bd-log" hidden></b></button><button type="button" class="dk" data-p="vitals">VITALS<b id="bd-vit" hidden></b></button></nav>
+<aside id="drawer" aria-label="brain panel">
+  <div class="dh"><span class="hl" id="dr-t">access log</span><span style="flex:1"></span><button type="button" class="btn" id="dr-x" aria-label="close the panel">✕</button></div>
+  <div class="db" id="p-log">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="btn on" data-op="">all</button><button type="button" class="btn" data-op="READ">reads</button><button type="button" class="btn" data-op="WRITE">writes</button><button type="button" class="btn" data-op="SEARCH">searches</button>
+      <select class="btn" id="f-agent" aria-label="filter by agent"><option value="">all agents</option></select></div>
+    <div class="th" id="log"><span class="hl">today</span><span class="mono" id="log-n"></span></div>
+    <div id="rows"><div class="empty">waiting for /api/brain/live…</div></div>
+  </div>
+  <div class="db" id="p-vitals" hidden>
+    <section class="tile"><div class="vit" id="vit"></div></section>
+    <section class="tile" id="clash" aria-label="write clashes"><div class="th"><span class="hl">write clash</span><span class="mono" id="clash-t"></span></div><div id="clash-b" class="mut" style="font-size:12px">no two agents wrote the same note within 10 minutes.</div></section>
+    <section class="tile" aria-label="brain in context"><div class="th"><span class="hl">brain in context · 24 h</span><span class="mono" id="ctx-t"></span></div><div id="bud"><div class="empty">no agent has read the brain in the last day.</div></div></section>
+    <section class="tile" aria-label="index and eval"><div class="th"><span class="hl">index · retrieval eval</span><span class="mono" id="ix-t"></span></div><div id="ix-b" class="mut" style="font-size:12px">loading…</div></section>
+    <section class="tile" aria-label="review queue"><div class="th"><span class="hl">review queue</span><span class="mono" id="rq-t"></span></div><div id="rq-b" class="mut" style="font-size:12px">loading…</div></section>
+    <section class="tile" aria-label="trust and hub"><div class="th"><span class="hl">trust · other projects</span><span class="mono" id="tr-t"></span></div><div id="tr-b" class="mut" style="font-size:12px">loading…</div></section>
+    <section class="tile" aria-label="outcomes"><div class="th"><span class="hl">outcomes · merged tickets</span><span class="mono" id="oc-t"></span></div><div id="oc-b" class="mut" style="font-size:12px">loading…</div></section>
+    <section class="tile" aria-label="note activity"><div class="th"><span class="hl">note activity · 12 weeks</span><span class="mono mut" id="hm-n"></span></div><div id="hm"></div></section>
+  </div>
+</aside>
+<div id="toasts" aria-live="polite"></div>
+<link rel="stylesheet" href="/static/glass.css?v=0.47.1">
+<link rel="stylesheet" href="/static/afkbar.css?v=0.64.1">
+<script src="/static/glass.js?v=0.54.1"></script>
+<script src="/edition.js"></script>
+<script src="/static/ext.js?v=0.62.4" data-page="brain"></script>
+<script src="/static/web3d.js?v=0.54.1"></script>
+<script>
+'use strict';
+const S = { path: '', live: null, graph: null, brain: null, act: null, op: '', agent: '', seen: null };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmtTok = (n) => { n = n || 0; return n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n); };
+const KNOWN = { coder: '--cyan', reviewer: '--amber', qa: '--yellow', architect: '--green', librarian: '--purple', kit: '--soft', manager: '--cyan', researcher: '--purple' };
+const POOL = ['--cyan', '--amber', '--green', '--purple', '--yellow', '--red2']; const amap = new Map();
+function agentColor(a) { const k = KNOWN[a] || (amap.has(a) ? amap.get(a) : (amap.set(a, POOL[amap.size % POOL.length]), amap.get(a))); return css(k) || '#5ce1ff'; }
+async function get(p) { const r = await fetch(p); if (!r.ok) throw new Error(r.status + ' ' + p); return r.json(); }
+function toast(t, k) { const h = document.getElementById('toasts'); const d = document.createElement('div'); d.className = 'toast ' + (k || ''); d.textContent = t; h.appendChild(d); setTimeout(() => d.remove(), 4000); }
+const hhmmss = (iso) => { try { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); } catch (e) { return ''; } };
+function obsHref(rel) { const b = S.brain; if (!b || !b.obsidian || !b.vault) return ''; const sep = b.vault.includes('\\') ? '\\' : '/'; return 'obsidian://open?path=' + encodeURIComponent(b.vault + sep + rel.split('/').join(sep)); }
+function title(path) { if (path.startsWith('“')) return 'search ' + path; const f = path.split('/').pop().replace(/\.md$/, ''); const d = path.split('/').slice(-2, -1)[0] || '';
+  const nice = f.replace(/_+/g, ' ').replace(/^[a-z]/, c => c.toUpperCase()); return d && !/^(wiki|runs|briefs)$/.test(d) ? `${nice} · ${d}` : nice; }
+async function pollBrain() { try { S.brain = await get('/api/brain'); const b = S.brain;
+    const v = document.getElementById('c-vault'); v.hidden = !b.obsidian; const bv = document.getElementById('b-vault'); bv.hidden = !b.obsidian; if (b.obsidian) bv.href = obsHref('HOME.md');
+    AFK.emit('brain.status', b);   // v0.62.1: plugins' chips and buttons
+    if (b.enabled === false) document.getElementById('rows').innerHTML = '<div class="empty">The brain is off for this project (brain.enabled: false).</div>';
+  } catch (e) {} }
+async function pollLive() { try { S.live = await get('/api/brain/live?limit=200'); try { if (window.Glass) Glass.react(S.live.access || []); } catch (e) {} renderLog(); renderSide(); drawGraph(); document.getElementById('c-live').style.opacity = 1; } catch (e) { document.getElementById('c-live').style.opacity = .4; } }
+// v0.40: the brain index's health and the latest retrieval eval (afk brain eval)
+async function pollIndex() { const b = document.getElementById('ix-b'); if (!b) return; let d;
+  try { d = await get('/api/brain/index'); } catch (e) { b.textContent = 'index unavailable'; return; }
+  const h = d.health || {}, ev = d.eval, s = (ev && ev.summary) || {}, f = (x) => x == null ? '—' : (+x).toFixed(2);
+  document.getElementById('ix-t').textContent = `${h.files || 0} files · ${h.edges || 0} edges`;
+  const row = (n, l) => s[n] ? `<div class="bud"><span class="k">${l}</span><span class="mono">recall@10 ${f(s[n].r10)}</span><span class="v">prec ${f(s[n].precision)}</span></div>` : '';
+  b.innerHTML = `<div>${h.notes || 0} notes · ${h.code || 0} code files · ${h.cochange || 0} co-change pairs · orphans ${h.orphans || 0} · link rot ${h.link_rot || 0}</div>`
+    + (ev && ev.ok ? `<div style="margin-top:8px">eval on ${ev.newer} recent tickets:</div>${row('bm25', 'keywords')}${row('full', 'ranked (graph)')}
+      <div style="margin-top:6px">pack: <b>${esc(d.settings.pack)}</b> · eval says <b style="color:${ev.recommend_pack === 'on' ? 'var(--green)' : 'var(--amber)'}">${esc(ev.recommend_pack)}</b></div>`
+      : `<div style="margin-top:6px">${ev && ev.error ? esc(ev.error) : 'no eval yet'}</div>`)
+    + healthDetails(h)
+    + `<div style="margin-top:8px"><button type="button" class="btn" ${d.eval_running ? 'disabled' : ''} onclick="runEval(this)">${d.eval_running ? 'eval running…' : 'run eval'}</button>${d.eval_error ? ` <span style="color:var(--red)">${esc(d.eval_error)}</span>` : ''}</div>`; }
+function healthDetails(h) {   // v0.40.2 (#14): what to fix, not just counts
+  const list = (title, xs, note) => (xs && xs.length) ? `<details style="margin-top:6px"><summary>${title} (${xs.length}${xs.length >= 30 ? '+' : ''})</summary><div class="mut" style="margin:4px 0">${note}</div>`
+    + xs.map(x => { const p = String(x).split(' → ')[0]; const href = p.startsWith('.brain/') ? obsHref(p.slice(7)) : '';
+        return `<div class="mono" style="font-size:12px;padding:2px 0">${href ? `<a href="${href}" style="color:inherit">${esc(x)}</a>` : esc(x)}</div>`; }).join('') + '</details>' : '';
+  return list('orphan notes', h.orphan_sample, 'No links in or out: link them from a module page, or delete them.')
+    + list('broken links', h.rot_sample, 'A [[link]] to a note that doesn’t exist: fix the name or create the note.')
+    + list('superseded but still linked', h.superseded_sample, 'Marked superseded, yet other notes still point here: repoint them to the newer note.')
+    + list('most-linked notes', h.hubs, 'Index pages are fine here; anything else this central may be doing too much.'); }
+async function pollQueue() { const b = document.getElementById('rq-b'); if (!b) return; let q;
+  try { q = await get('/api/brain/queue'); } catch (e) { b.textContent = 'queue unavailable'; return; }
+  document.getElementById('rq-t').textContent = q.total ? `${q.total} open` : '';
+  b.innerHTML = !q.shown.length ? 'Nothing needs you. Quarantined notes, lessons to check, lessons that became rules and notes nobody reads show here — five at a time (also on .brain/wiki/system/review-queue.md).'
+    : q.shown.map(c => `<div style="padding:6px 0;border-top:1px solid var(--line, rgba(127,127,127,.2))"><b>${esc(c.title)}</b><div class="mut" style="margin:2px 0 4px">${esc(c.detail)}</div>`
+      + Object.entries(c.actions).map(([a, l]) => `<button type="button" class="btn" onclick="queueApply('${esc(c.id)}','${esc(a)}',this)">${esc(l)}</button>`).join(' ') + '</div>').join('')
+      + (q.waiting ? `<div class="mut" style="margin-top:6px">${q.waiting} more wait their turn.</div>` : ''); }
+async function queueApply(id, action, btn) { if (btn) btn.disabled = true;
+  try { const r = await fetch('/api/brain/queue/' + encodeURIComponent(id), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText); const d = await r.json(); toast(d.message || 'done', 'ok'); } catch (e) { toast(e.message, 'err'); }
+  pollQueue(); pollTrust(); }
+async function pollTrust() { const b = document.getElementById('tr-b'); if (!b) return; let t, h;
+  try { [t, h] = await Promise.all([get('/api/brain/trust'), get('/api/brain/hub')]); } catch (e) { b.textContent = 'trust unavailable'; return; }
+  const c = t.tiers || {}; document.getElementById('tr-t').textContent = (t.quarantined || []).length ? `${t.quarantined.length} quarantined` : '';
+  const kv = (k, v, tip) => `<div class="bud" title="${esc(tip || '')}"><span class="k">${k}</span><span class="mono">${v}</span></div>`;
+  const others = (h.projects || []).filter(p => !p.this);
+  b.innerHTML = kv('verified', c.verified || 0, 'you wrote them, or a merge you approved changed them') + kv('by agents', c.unverified || 0, 'ranked × 0.85')
+    + kv('shared', c.shared || 0, 'ranked × 0.7, never promoted') + kv('web', c.external || 0, 'ranked × 0.6') + (c.dormant ? kv('dormant', c.dormant, 'nobody reads them; ranked × 0.5') : '')
+    + ((t.quarantined || []).length ? kv('quarantined', t.quarantined.length, 'left out of packs and brain tools — decide in the review queue above') : '')
+    + `<div style="margin-top:10px"><b>PC hub</b>: this project ${h.settings && h.settings.share ? '<b style="color:var(--green)">shares</b>' + (h.settings.code ? ' (code too)' : ' (notes only)') : 'does not share'} · Settings → Skills &amp; MCP</div>`
+    + (others.length ? others.map(p => kv(esc(p.name), p.share ? (p.code ? 'notes + code' : 'notes') + (p.indexed ? '' : ' · not indexed yet') : 'stopped sharing', p.path)).join('')
+                     : '<div class="mut">No other project on this PC shares yet.</div>'); }
+async function trustSet(path, action, btn) { if (btn) btn.disabled = true;
+  try { const r = await fetch('/api/brain/trust', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, action }) }); if (!r.ok) throw new Error(await r.text()); toast(path.split('/').pop() + ': ' + action + 'd', 'ok'); } catch (e) { toast('trust: ' + e.message, 'err'); }
+  pollTrust(); }
+async function pollOutcomes() { const b = document.getElementById('oc-b'); if (!b) return; let s;
+  try { s = await get('/api/outcomes'); } catch (e) { b.textContent = 'outcomes unavailable'; return; }
+  if (!s.tickets) { document.getElementById('oc-t').textContent = ''; b.textContent = 'Nothing recorded yet: a line is kept for every ticket that merges (runs, cost, rework, review rejections, checks, files read).'; return; }
+  const p = (x, u) => x == null ? '—' : x + (u || '');
+  document.getElementById('oc-t').textContent = `${s.tickets} tickets`;
+  const kv = (k, v) => `<div class="bud"><span class="k">${k}</span><span class="mono">${v}</span></div>`;
+  b.innerHTML = kv('checks 1st try', p(s.checks_first_pass_pct, '%')) + kv('rework', p(s.rework_per_ticket)) + kv('extra runs', p(s.reruns_per_ticket))
+    + kv('rejected', p(s.rejected_pct, '%')) + kv('asked you', p(s.asked_pct, '%'))
+    + kv('median cost', s.cost_median == null ? '—' : '$' + (+s.cost_median).toFixed(2)) + kv('reverted', (s.reverted || []).length)
+    + ((s.recurring || []).length ? `<div style="margin-top:8px">same failure in more than one ticket:</div>` + s.recurring.slice(0, 5).map(x =>
+        `<div class="bud" title="${esc(x.sample)}"><span class="k">${esc(x.kind)} ×${x.tickets.length}</span><span class="mono">${esc(x.tickets.slice(0, 4).join(' '))}</span></div>`).join('') : ''); }
+async function runEval(btn) { btn.disabled = true; btn.textContent = 'eval running…';
+  try { const r = await fetch('/api/brain/eval', { method: 'POST' }); if (!r.ok) throw new Error(await r.text()); } catch (e) { toast('eval: ' + e.message, 'err'); }
+  const iv = setInterval(async () => { try { const d = await get('/api/brain/index'); if (!d.eval_running) { clearInterval(iv); pollIndex(); toast('eval finished', 'ok'); } } catch (e) {} }, 4000); }
+async function pollAct() { try { S.act = (await get('/api/brain/activity?days=84')).days; renderHeat(); } catch (e) {} }
+function renderLog() {
+  const all = (S.live && S.live.access) || []; const today = new Date().toDateString();
+  const sel = document.getElementById('f-agent'); const agents = [...new Set(all.map(r => r.agent))].sort();
+  const opts = '<option value="">all agents</option>' + agents.map(a => `<option value="${esc(a)}"${a === S.agent ? ' selected' : ''}>${esc(a)}</option>`).join(''); if (sel.__o !== opts) { sel.innerHTML = opts; sel.__o = opts; }
+  const td = all.filter(r => new Date(r.t).toDateString() === today); const cnt = (op) => td.filter(r => r.op === op).reduce((a, r) => a + r.count, 0);
+  document.getElementById('log-n').textContent = `${cnt('READ')} reads · ${cnt('WRITE')} writes · ${cnt('SEARCH')} searches${S.path ? ` · only ${S.path.split('/').pop()}` : ''}`;
+  const rows = all.filter(r => (!S.op || r.op === S.op) && (!S.agent || r.agent === S.agent) && (!S.path || r.path === S.path)).slice(0, 120);
+  const seen = S.seen; S.seen = new Set(all.map(r => r.t + r.path + r.agent));
+  const h = rows.length ? rows.map(r => { const href = r.path.startsWith('“') ? '' : obsHref(r.path);
+    return `<div class="r${seen && !seen.has(r.t + r.path + r.agent) ? ' new' : ''}" data-path="${esc(r.path)}" style="--ac:${agentColor(r.agent)}" title=".brain/${esc(r.path)}${r.count > 1 ? ` — read ${r.count}× in this run` : ''}"><span class="t">${esc(hhmmss(r.t))}</span><span class="a" title="${esc(r.agent)}"><i></i><span class="an">${esc(r.agent)}</span></span><span class="op ${r.op}">${r.op}</span>
+      <div class="n"><b>${href ? `<a href="${href}" style="color:inherit">${esc(title(r.path))}</a>` : esc(title(r.path))}</b><span>${esc(r.path)}</span></div><span class="w">${esc(r.ticket || (r.task || '').slice(0, 8))}${r.count > 1 ? ` ×${r.count}` : ''}</span></div>`; }).join('')
+    : `<div class="empty">${all.length ? 'nothing matches this filter.' : 'No agent has opened the brain yet. Reads, searches and writes under .brain/ show here as they happen — from the agents’ own tool calls, nothing extra is recorded.'}</div>`;
+  const el = document.getElementById('rows'); if (el.__h !== h) { el.innerHTML = h; el.__h = h; }
+}
+function renderSide() {
+  const d = S.live || {}; const v = d.vitals || {}; const cl = (d.clashes || [])[0]; const box = document.getElementById('clash');
+  box.classList.toggle('hot', !!cl); document.getElementById('clash-t').textContent = cl ? hhmmss(cl.t) : '';
+  document.getElementById('clash-b').innerHTML = cl ? `<span class="mono" style="color:var(--text)">${esc(cl.path)}</span><div style="color:var(--soft);font-size:12px;margin-top:6px">${esc(cl.second)} wrote it ${cl.gap_min} min after ${esc(cl.first)}. Check both changes survived.</div><button type="button" class="btn go" style="margin-top:8px" onclick="openClash(${esc(JSON.stringify(cl.path))}, ${esc(JSON.stringify(cl.t))})">review &amp; resolve</button>${obsHref(cl.path) ? ` <a href="${obsHref(cl.path)}" style="font-size:12px;display:inline-block;margin-top:6px;margin-left:8px">open in Obsidian ›</a>` : ''}${(d.clashes || []).length > 1 ? `<div class="mut" style="font-size:11px;margin-top:4px">+${d.clashes.length - 1} more</div>` : ''}`
+    : 'no two agents wrote the same note within 10 minutes.';
+  document.getElementById('vit').innerHTML = `<div><div class="n">${(v.notes || 0).toLocaleString()}</div><div class="l">notes</div></div><div><div class="n" style="color:var(--yellow)">${v.orphans || 0}</div><div class="l">orphans</div></div>${AFK.html('brain.vitals', v)}<div><div class="n">${(v.links || 0).toLocaleString()}</div><div class="l">links</div></div>`;
+  const ctx = Object.entries(v.context_tokens || {}); const mx = Math.max(1, ...ctx.map(([, n]) => n));
+  document.getElementById('ctx-t').textContent = v.context_total ? `~${fmtTok(v.context_total)} tok` : '';
+  const bh = ctx.length ? ctx.slice(0, 7).map(([a, n]) => `<div class="bud" style="--ac:${agentColor(a)}"><span class="k">${esc(a)}</span><div class="b"><i style="width:${(n / mx * 100).toFixed(1)}%"></i></div><span class="v">${fmtTok(n)}</span></div>`).join('') : '<div class="empty">no agent has read the brain in the last day.</div>';
+  const b = document.getElementById('bud'); if (b.__h !== bh) { b.innerHTML = bh; b.__h = bh; }
+}
+// ---------- the web (v0.31, locked design W1) ----------
+const G = { size: 160, kinds: new Set(['link', 'mention', 'ticket']), data: null, focus: '', seen: null, sel: null };
+const WEB = new BrainWeb(document.getElementById('web'), { transparent: true,
+  onSelect: (n) => { G.sel = n ? n.id : null; history.replaceState(null, '', n && !n.hub ? '#note=' + encodeURIComponent(n.id) : location.pathname); renderNote(n); },
+  onHover: (n, ev) => showTip(n, ev), onMove: (ev) => placeTip(ev), onAuto: (on) => document.getElementById('b-auto').classList.toggle('on', on) });
+WEB.setCalm(document.documentElement.classList.contains('calm'));
+document.getElementById('b-auto').classList.toggle('on', WEB.auto);
+function readsOf(path) { return ((S.live && S.live.access) || []).filter(r => r.path === path).reduce((a, r) => a + (r.count || 1), 0); }
+const ago = (iso) => { const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000); return s < 60 ? Math.round(s) + 's ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
+function placeTip(ev) { const t = document.getElementById('gtip'); if (t.style.display !== 'block' || !ev) return; const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, W = innerWidth / z, H = innerHeight / z;
+  t.style.left = Math.min(W - t.offsetWidth - 12, ev.clientX / z + 16) + 'px'; t.style.top = Math.min(H - t.offsetHeight - 12, ev.clientY / z + 16) + 'px'; }
+function showTip(n, ev) { const t = document.getElementById('gtip'); if (!n) { t.style.display = 'none'; return; }
+  if (n.hub) t.innerHTML = `<b style="color:${n.col}">${esc(n.label)}</b><span>folder · ${(WEB.folders().find(f => f.id === n.id) || {}).n || 0} notes shown</span>`;
+  else { const k = n.kinds || {}, last = ((S.live && S.live.access) || []).find(r => r.path === n.id);
+    t.innerHTML = `<b>${esc(n.label)}</b><span>${esc(n.id)}</span><div style="margin-top:5px">${k.link || 0} link${k.link === 1 ? '' : 's'}${k.mention ? ` · ${k.mention} mention${k.mention === 1 ? '' : 's'}` : ''}${k.ticket ? ` · ${k.ticket} ticket tie${k.ticket === 1 ? '' : 's'}` : ''}${(k.link || 0) + (k.mention || 0) + (k.ticket || 0) ? '' : ' · <span style="color:#ffd84d">unconnected</span>'}</div>${last ? `<div style="color:#6fa8bd;margin-top:3px">${esc(last.agent)} ${last.op.toLowerCase()} · ${esc(ago(last.t))}</div>` : ''}<div style="color:#6fa8bd;margin-top:3px">click to open</div>`; }
+  t.style.display = 'block'; placeTip(ev); }
+function chips(ids, cls) { return ids.length ? ids.slice(0, 30).map(x => `<button type="button" class="fc ${cls || ''}" data-go="${esc(x)}" title="${esc(x)}"><i style="background:${WEB.colorOf(x)}"></i>${esc(x)}</button>`).join('') + (ids.length > 30 ? `<span class="mut" style="font-size:11px">+${ids.length - 30} more</span>` : '') : '<span class="mut" style="font-size:12px">none</span>'; }
+function wireNote(box) { box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => openNote(b.dataset.go)); const x = box.querySelector('#n-x'); if (x) x.onclick = () => WEB.reset(); }
+async function renderNote(n) {
+  const box = document.getElementById('note'); if (!n) { box.hidden = true; return; } box.hidden = false;
+  if (n.hub) { const kids = WEB.N.filter(m => !m.hub && WEB.N[m.g] === n).sort((a, b) => b.deg - a.deg); const reads = kids.reduce((a, m) => a + readsOf(m.id), 0);
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="hl" style="color:${n.col}">folder</span><button type="button" class="tb" id="n-x">close</button></div><h3>${esc(n.label)}/</h3>
+      <div class="k3"><div><span>NOTES SHOWN</span><b>${kids.length}</b></div><div><span>READS · RECENT</span><b style="color:#5ce1ff">${reads}</b></div><div><span>LINKS OUT</span><b>${n.nb.filter(j => WEB.N[j].hub).length}</b></div></div>
+      <span class="hl">busiest notes</span><div class="lk">${chips(kids.slice(0, 10).map(m => m.id))}</div>`; wireNote(box); return; }
+  box.innerHTML = `<span class="hl" style="color:${n.col}">note · ${esc(BrainWeb.groupOf(n.id))}</span><div class="empty">loading…</div>`;
+  try { const d = await get('/api/brain/note?path=' + encodeURIComponent(n.id)); if (G.sel !== n.id) return; const href = obsHref(d.path); const last = (d.access || [])[0];
+    const age = ago(d.modified).replace(' ago', '');
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="hl" style="color:${n.col}">note · ${esc(BrainWeb.groupOf(n.id))}</span><button type="button" class="tb" id="n-x" aria-label="close details">close</button></div>
+      <h3>${esc(d.path)}</h3>
+      <div class="k3"><div><span>LINKS</span><b>${d.out.length + d.in.length}</b></div><div><span>READS · RECENT</span><b style="color:#5ce1ff">${readsOf(d.path)}</b></div><div><span>UPDATED</span><b>${esc(age)}</b></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${href ? `<a class="tb" href="${href}">open in Obsidian ↗</a>` : ''}<button type="button" class="tb" id="n-exp" title="load every note it links to or from">show all its links</button><button type="button" class="tb" id="n-log">its access log</button></div>
+      ${d.preview ? `<pre>${esc(d.preview)}</pre>` : ''}
+      <span class="hl">links to · ${d.out.length}</span><div class="lk">${chips(d.out)}</div>
+      <span class="hl">linked from · ${d.in.length}</span><div class="lk">${chips(d.in, 'in')}</div>
+      ${(d.mentions || []).length ? `<span class="hl">mentions · ${d.mentions.length}</span><div class="lk">${chips(d.mentions, 'in')}</div>` : ''}
+      ${(d.ticket || []).length ? `<span class="hl">same ticket · ${d.ticket.length}</span><div class="lk">${chips(d.ticket, 'in')}</div>` : ''}
+      <span class="hl">recent access · ${d.access.length}</span>${d.access.length ? d.access.map(r => `<div class="acc"><span class="mono mut">${esc(hhmmss(r.t))}</span><span style="color:${agentColor(r.agent)}">${esc(r.agent)}</span><span class="mono">${esc(r.op.toLowerCase())}${r.count > 1 ? ' ×' + r.count : ''} · ${esc(r.ticket || (r.task || '').slice(0, 8))}</span></div>`).join('') : '<span class="mut" style="font-size:12px">no agent has opened it recently.</span>'}
+      <span class="mono" style="font-size:11px;color:#7d9aa6">${last ? `last ${esc(last.op.toLowerCase())} by ${esc(last.agent)} · ${esc(ago(last.t))}` : `${d.lines} lines · ${(d.bytes / 1024).toFixed(1)} kB`}</span>`;
+    wireNote(box);
+    document.getElementById('n-exp').onclick = async () => { G.focus = d.path; await pollGraph(); WEB.focus(d.path); };
+    document.getElementById('n-log').onclick = () => { S.path = S.path === d.path ? '' : d.path; renderLog(); openPanel('log'); };
+  } catch (e) { box.innerHTML = `<span class="hl">note</span><div class="empty">couldn't open ${esc(n.id)}: ${esc(e.message)}</div>`; } }
+async function openNote(id) { if (!WEB.focus(id)) { G.focus = id; await pollGraph(); if (!WEB.focus(id)) toast(`${id} is not in the vault`, 'err'); } }
+function drawGraph() {    // called by pollLive: hot rings + light along a link for every new read / write / search
+  const rows = (S.live && S.live.access) || []; const now = Date.now(); const hot = {};
+  for (const r of rows) if (now - Date.parse(r.t) < 15 * 60000 && !r.path.startsWith('“') && !hot[r.path]) hot[r.path] = r;
+  WEB.setHot(hot);
+  const keys = rows.map(r => r.t + '|' + r.path + '|' + r.agent + '|' + r.count);
+  if (G.seen) { rows.forEach((r, i) => { if (!G.seen.has(keys[i]) && !r.path.startsWith('“')) WEB.signal(r.path, r.op); }); }
+  else { rows.filter(r => now - Date.parse(r.t) < 15 * 60000 && !r.path.startsWith('“')).slice(0, 8).reverse().forEach((r, i) => setTimeout(() => WEB.signal(r.path, r.op), 600 + i * 450)); }
+  G.seen = new Set(keys);
+  const fresh = rows.filter(r => now - Date.parse(r.t) < 15 * 60000).length; const bl = document.getElementById('bd-log'); bl.hidden = !fresh || document.body.dataset.p === 'log'; bl.textContent = fresh;
+  const cl = (S.live && S.live.clashes || []).length; const bv = document.getElementById('bd-vit'); bv.hidden = !cl; bv.textContent = cl;
+}
+function renderChrome() {
+  const g = G.data || {}; const F = WEB.folders();
+  document.getElementById('ttl').textContent = `${(g.notes || 0).toLocaleString()} notes · ${F.length} folders · ${WEB.links || 0} links shown${g.notes > (g.nodes || []).length ? ` (busiest ${(g.nodes || []).length})` : ''} · drag to rotate · scroll to zoom · hover a note to hold the web and see its links · click to open · double-click to reset`;
+  const fh = F.map(f => `<button type="button" class="fc" data-hub="${esc(f.id)}" title="${esc(f.name)} · ${f.n} notes"><i style="background:${f.col}"></i>${esc(f.name)}<span class="n">${f.n}</span></button>`).join('');
+  const fe = document.getElementById('folders'); if (fe.__h !== fh) { fe.innerHTML = fh; fe.__h = fh; fe.querySelectorAll('[data-hub]').forEach(b => b.onclick = () => WEB.focus(b.dataset.hub)); }
+  const dl = (g.nodes || []).map(n => `<option value="${esc(n.id)}"></option>`).join(''); const de = document.getElementById('g-list'); if (de.__h !== dl) { de.innerHTML = dl; de.__h = dl; }
+  const sh = [['fibre', 'fibre'], ['fog', 'depth fog'], ['weave', 'weave']].map(([k, l]) => `<button type="button" class="tb${WEB.st === k ? ' on' : ''}" data-st="${k}">${l}</button>`).join('');
+  const se = document.getElementById('styles'); if (se.__h !== sh) { se.innerHTML = sh; se.__h = sh; se.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { WEB.setStyle(b.dataset.st); try { localStorage.setItem('af-brain-style', b.dataset.st); } catch (e) {} renderChrome(); }); }
+}
+async function pollGraph() { try { const g = await get(`/api/brain/graph?nodes=${G.size}&kinds=${[...G.kinds].join(',')}${G.focus ? '&focus=' + encodeURIComponent(G.focus) : ''}`);
+    G.data = g; WEB.empty = S.brain && S.brain.enabled === false ? 'the brain is off for this project (brain.enabled: false)' : (g.notes ? 'no notes match these filters' : 'the vault is empty — notes appear here as agents file them');
+    WEB.setGraph(g); renderChrome(); drawGraph(); try { localStorage.setItem(gKey(), JSON.stringify(g)); } catch (e) {} } catch (e) {} }
+// v0.37: the last graph is kept in this browser, so the web starts drawing at once while the fresh one loads
+function gKey() { return `af-brain-graph:${G.size}:${[...G.kinds].join(',')}`; }
+function cachedGraph() { try { const g = JSON.parse(localStorage.getItem(gKey()) || 'null'); if (g && g.nodes && !G.data) { G.data = g; WEB.setGraph(g); renderChrome(); drawGraph(); } } catch (e) {} }
+function openPanel(p) { const on = document.body.dataset.p === p && document.body.classList.contains('drawer') ? null : p;
+  document.body.classList.toggle('drawer', !!on); document.body.dataset.p = on || '';
+  document.querySelectorAll('.dk').forEach(b => b.classList.toggle('on', b.dataset.p === on));
+  document.querySelectorAll('#drawer > .db').forEach(el => { el.hidden = el.id !== 'p-' + on; });   // v0.62.1: plugins add panels
+  if (on === 'vitals') { pollIndex(); pollOutcomes(); pollTrust(); pollQueue(); }
+  document.getElementById('dr-t').textContent = { log: 'access log', vitals: 'vitals' }[on] || ((document.querySelector(`.dk[data-p="${on}"]`) || {}).dataset || {}).t || '';
+  try { localStorage.setItem('af-brain-panel', on || ''); } catch (e) {} drawGraph(); }
+document.querySelectorAll('.dk').forEach(b => b.onclick = () => openPanel(b.dataset.p));
+document.getElementById('dr-x').onclick = () => openPanel(document.body.dataset.p);
+document.getElementById('b-auto').onclick = () => { WEB.setAuto(!WEB.auto); document.getElementById('b-auto').classList.toggle('on', WEB.auto); };
+document.getElementById('b-reset').onclick = () => WEB.reset();
+document.getElementById('glow').oninput = (e) => { WEB.setGlow(e.target.value); document.getElementById('glow-v').textContent = Math.round(e.target.value * 100) + '%'; try { localStorage.setItem('af-brain-glow', e.target.value); } catch (x) {} };
+document.getElementById('g-size').onchange = (e) => { G.size = +e.target.value; pollGraph(); };
+document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { const k = b.dataset.kind; G.kinds.has(k) ? G.kinds.delete(k) : G.kinds.add(k); b.classList.toggle('on', G.kinds.has(k)); pollGraph(); });
+document.getElementById('find').addEventListener('change', (e) => { const v = e.target.value.trim(); if (!v) return; const n = WEB.byId.get(v) || WEB.N.find(x => !x.hub && x.id.toLowerCase().includes(v.toLowerCase())); openNote(n ? n.id : v); });
+document.getElementById('rows').addEventListener('click', (ev) => { if (ev.target.closest('a')) return; const r = ev.target.closest('.r'); if (r && r.dataset.path && !r.dataset.path.startsWith('“')) openNote(r.dataset.path); });
+document.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.key === 'Escape') { if (document.body.classList.contains('drawer')) openPanel(document.body.dataset.p); else WEB.reset(); } if (e.key === 'r') WEB.reset(); });
+try { const s = localStorage.getItem('af-brain-style'); if (s) WEB.setStyle(s); const gl = localStorage.getItem('af-brain-glow'); if (gl) { WEB.setGlow(gl); document.getElementById('glow').value = gl; document.getElementById('glow-v').textContent = Math.round(gl * 100) + '%'; } } catch (e) {}
+(async () => { try { const d = await get('/api/features'); const off = new Set(d.features.filter(f => !f.on).map(f => f.id)); document.querySelectorAll('[data-feature]').forEach(el => { el.hidden = off.has(el.dataset.feature); }); } catch (e) {} })();
+// v0.54.1 write clash: both writers' changes and the note as it is now, resolved here instead of in Obsidian
+async function openClash(path, t) {
+  let d; try { d = await get('/api/brain/clash?path=' + encodeURIComponent(path)); } catch (e) { toast(e.message, 'err'); return; }
+  const m = document.createElement('div'); m.id = 'clash-m';
+  m.style.cssText = 'position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  const pre = (x) => `<pre style="white-space:pre-wrap;word-break:break-word;margin:4px 0;max-height:220px;overflow:auto;background:var(--b,#0a141b);border:1px solid var(--line,#16303d);border-radius:4px;padding:8px;font:12px 'Geist Mono',monospace">${esc(x)}</pre>`;
+  S.clashW = d.writes || [];
+  const W = S.clashW.map((x, i) => `<div style="border-top:1px solid var(--line,#16303d);padding:8px 0"><div class="mono" style="font-size:12px"><b>${esc(x.agent)}</b> ${esc(x.ticket || '')} · ${esc(String(x.t).slice(11, 19))} · ${esc(x.tool)}${x.truncated ? ' · <span style="color:var(--yellow)">change cut in the log</span>' : ''}</div>`
+    + (x.content != null ? pre(x.content) + (x.truncated ? '' : `<button type="button" class="btn" onclick="document.getElementById('clash-ta').value = S.clashW[${i}].content">use this version</button>`)
+       : (x.edits || []).map(e => `<div style="font-size:11px;color:var(--red2,#ff7a5c)">removed</div>${pre(e.old)}<div style="font-size:11px;color:var(--green,#86c9a6)">added</div>${pre(e.new)}`).join('')) + `</div>`).join('');
+  m.innerHTML = `<div role="dialog" aria-modal="true" aria-label="write clash" style="width:min(1200px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--a,#02060a);border:1px solid var(--line2,#1e3340);border-radius:8px;padding:16px">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><b>write clash</b><span class="mono" style="font-size:12px">${esc(path)}</span><span style="flex:1"></span><button type="button" class="btn" onclick="document.getElementById('clash-m').remove()">close</button></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px">
+      <div><div class="hl">what each agent wrote (oldest first)</div>${W || '<div class="empty">no writes found in the log</div>'}</div>
+      <div><div class="hl">the note now — edit to merge both changes</div>
+        <textarea id="clash-ta" style="width:100%;min-height:420px;margin-top:6px;background:var(--b,#0a141b);color:var(--text,#e4eef3);border:1px solid var(--line,#16303d);border-radius:4px;padding:8px;font:12px 'Geist Mono',monospace">${esc(d.current == null ? '' : d.current)}</textarea>
+        <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn go" id="clash-save">save and resolve</button><button type="button" class="btn" id="clash-keep">both changes are fine — resolve</button></div></div></div></div>`;
+  m.addEventListener('click', (e) => { if (e.target === m) m.remove(); });
+  document.body.appendChild(m);
+  const done = async (content) => { try { const r = await fetch('/api/brain/clash', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(content == null ? { path, t } : { path, t, content }) });
+    if (!r.ok) throw new Error(await r.text()); m.remove(); toast(content == null ? 'clash resolved' : 'note saved, clash resolved', 'ok'); pollLive(); } catch (e) { toast(e.message, 'err'); } };
+  document.getElementById('clash-save').onclick = () => done(document.getElementById('clash-ta').value);
+  document.getElementById('clash-keep').onclick = () => done(null);
+}
+function renderHeat() {
+  const d = S.act || []; const mx = Math.max(1, ...d); const scale = [css('--bar'), '#123a4a', '#1f7fa0', css('--cyan')];
+  const light = document.documentElement.classList.contains('light'); if (light) { scale[1] = '#b7dfe9'; scale[2] = '#5bb4cc'; }
+  document.getElementById('hm').innerHTML = d.map((n, i) => { const v = n / mx; const c = !n ? scale[0] : v < .34 ? scale[1] : v < .67 ? scale[2] : scale[3];
+    const day = new Date(Date.now() - (d.length - 1 - i) * 86400000).toLocaleDateString([], { month: 'short', day: 'numeric' }); return `<div style="background:${c}" title="${day}: ${n} brain touch${n === 1 ? '' : 'es'}"></div>`; }).join('');
+  document.getElementById('hm-n').textContent = `${d.reduce((a, b) => a + b, 0).toLocaleString()} touches`;
+}
+document.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { S.op = b.dataset.op; document.querySelectorAll('[data-op]').forEach(x => x.classList.toggle('on', x === b)); renderLog(); });
+document.getElementById('f-agent').onchange = (e) => { S.agent = e.target.value; renderLog(); };
+// live: refresh on brain events from the stream, poll as a fallback
+(function sse() { try { try { window.__bes && window.__bes.close(); } catch (x) {} const es = new EventSource('/api/events/stream?since_id=-1'); window.__bes = es;
+  if (!window.__besHide) { window.__besHide = 1; addEventListener('pagehide', () => { try { window.__bes && window.__bes.close(); } catch (x) {} }); addEventListener('pageshow', (ev) => { if (ev.persisted) sse(); }); }   // v0.79.1 const on = (m) => { try { const e = JSON.parse(m.data); if (e.type === 'brain.write' || (e.type === 'agent.tool_called' && JSON.stringify(e.data || {}).includes('.brain'))) { clearTimeout(S._t); S._t = setTimeout(pollLive, 500); } } catch (err) {} };
+  es.onmessage = on; ['agent.tool_called', 'brain.write'].forEach(t => es.addEventListener(t, on)); es.onerror = () => { es.close(); setTimeout(sse, 3000); }; } catch (e) {} })();
+setTimeout(() => get('/api/ping').then(p => { document.title = `brain · ${p.repo || 'afkLite'}`; }).catch(() => {}), 2000);   // only the tab title; after the web
+// v0.56.4: the web first (from this browser's copy at once, then fresh), the panels after it — the daemon answers one at a time
+cachedGraph(); pollGraph().then(() => Promise.all([pollBrain(), pollLive()])).then(() => { const m = location.hash.match(/note=([^&]+)/); if (m) openNote(decodeURIComponent(m[1])); })
+  .then(() => { pollAct(); });
+setInterval(() => { if (!document.hidden) pollLive(); }, 8000); setInterval(() => { if (!document.hidden) pollGraph(); }, 30000); setInterval(pollAct, 300000); setInterval(pollBrain, 30000);
+</script>
+<script src="/static/afkbar.js?v=0.64.1"></script>
+<script src="/static/cmdk.js?v=0.65.2"></script>
+<script src="/static/afk-bot.js?v=0.76.11" defer></script>
+</body>
+</html>

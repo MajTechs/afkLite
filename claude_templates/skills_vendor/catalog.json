@@ -1,0 +1,526 @@
+{
+  "_doc": "Skills AgenticKit can install into .claude/skills, chosen by detected stack. 'AgenticKit' = the kit's own (claude_templates/skills); others are vendored copies pinned to `ref`. Updates are checked against upstream and shown as a diff before anything is replaced.",
+  "sources": {
+    "superpowers": {
+      "repo": "obra/superpowers",
+      "ref": "b739a8af570e10a95898f2bdf6cec97467fa6c12",
+      "licence": "MIT"
+    },
+    "anthropic": {
+      "repo": "anthropics/skills",
+      "ref": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
+      "licence": "Apache-2.0"
+    },
+    "vercel": {
+      "repo": "vercel-labs/agent-skills",
+      "ref": "063bee94c3f4df8453406c830b0a7df0f2860278",
+      "licence": "MIT"
+    },
+    "flutter": {
+      "repo": "flutter/agent-plugins",
+      "ref": "6e590650bb4bab87f33187423dc10113d04d4836",
+      "licence": "BSD-3-Clause"
+    }
+  },
+  "skills": [
+    {
+      "name": "adr-writing",
+      "source": "agentickit",
+      "path": "skills/adr-writing",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "ticket-writing",
+      "source": "agentickit",
+      "path": "skills/ticket-writing",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "bug-investigation",
+      "source": "agentickit",
+      "path": "skills/bug-investigation",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "build-test",
+      "source": "agentickit",
+      "path": "skills/build-test",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "librarian-pass",
+      "source": "agentickit",
+      "path": "skills/librarian-pass",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "perf-measure",
+      "source": "agentickit",
+      "path": "skills/perf-measure",
+      "when": {
+        "stacks": [
+          "perf"
+        ]
+      }
+    },
+    {
+      "name": "recovery",
+      "source": "agentickit",
+      "path": "skills/recovery",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "receiving-code-review",
+      "source": "agentickit",
+      "path": "skills/receiving-code-review",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "skill-creator",
+      "source": "agentickit",
+      "path": "skills/skill-creator",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "slice-planning",
+      "source": "agentickit",
+      "path": "skills/slice-planning",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "tdd-regression-first",
+      "source": "agentickit",
+      "path": "skills/tdd-regression-first",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "third-party-intake",
+      "source": "agentickit",
+      "path": "skills/third-party-intake",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "dispatching-parallel-agents",
+      "source": "superpowers",
+      "path": "skills_vendor/superpowers/dispatching-parallel-agents",
+      "upstream": "skills/dispatching-parallel-agents",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "requesting-code-review",
+      "source": "superpowers",
+      "path": "skills_vendor/superpowers/requesting-code-review",
+      "upstream": "skills/requesting-code-review",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "verification-before-completion",
+      "source": "superpowers",
+      "path": "skills_vendor/superpowers/verification-before-completion",
+      "upstream": "skills/verification-before-completion",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "name": "writing-plans",
+      "source": "superpowers",
+      "path": "skills_vendor/superpowers/writing-plans",
+      "upstream": "skills/writing-plans",
+      "when": {
+        "always": true
+      },
+      "adapted": "Execution Handoff rewritten for headless runs (no waiting for review)"
+    },
+    {
+      "name": "frontend-design",
+      "source": "anthropic",
+      "path": "skills_vendor/anthropic/frontend-design",
+      "upstream": "skills/frontend-design",
+      "when": {
+        "stacks": [
+          "web"
+        ]
+      },
+      "adapted": "'confirm with the client' → state the assumption in notes (headless)"
+    },
+    {
+      "name": "mcp-builder",
+      "source": "anthropic",
+      "path": "skills_vendor/anthropic/mcp-builder",
+      "upstream": "skills/mcp-builder",
+      "when": {
+        "stacks": [
+          "mcp"
+        ]
+      }
+    },
+    {
+      "name": "webapp-testing",
+      "source": "anthropic",
+      "path": "skills_vendor/anthropic/webapp-testing",
+      "upstream": "skills/webapp-testing",
+      "when": {
+        "stacks": [
+          "web"
+        ]
+      }
+    },
+    {
+      "name": "composition-patterns",
+      "source": "vercel",
+      "path": "skills_vendor/vercel/composition-patterns",
+      "upstream": "skills/composition-patterns",
+      "when": {
+        "stacks": [
+          "react"
+        ]
+      }
+    },
+    {
+      "name": "react-best-practices",
+      "source": "vercel",
+      "path": "skills_vendor/vercel/react-best-practices",
+      "upstream": "skills/react-best-practices",
+      "when": {
+        "stacks": [
+          "react"
+        ]
+      }
+    },
+    {
+      "name": "react-native-skills",
+      "source": "vercel",
+      "path": "skills_vendor/vercel/react-native-skills",
+      "upstream": "skills/react-native-skills",
+      "when": {
+        "stacks": [
+          "react-native"
+        ]
+      }
+    },
+    {
+      "name": "web-design-guidelines",
+      "source": "vercel",
+      "path": "skills_vendor/vercel/web-design-guidelines",
+      "upstream": "skills/web-design-guidelines",
+      "when": {
+        "stacks": [
+          "web"
+        ]
+      }
+    },
+    {
+      "name": "dart-add-unit-test",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-add-unit-test",
+      "upstream": "skills/dart-add-unit-test",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-build-cli-app",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-build-cli-app",
+      "upstream": "skills/dart-build-cli-app",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-collect-coverage",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-collect-coverage",
+      "upstream": "skills/dart-collect-coverage",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-fix-runtime-errors",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-fix-runtime-errors",
+      "upstream": "skills/dart-fix-runtime-errors",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-generate-test-mocks",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-generate-test-mocks",
+      "upstream": "skills/dart-generate-test-mocks",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-migrate-to-checks-package",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-migrate-to-checks-package",
+      "upstream": "skills/dart-migrate-to-checks-package",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-resolve-package-conflicts",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-resolve-package-conflicts",
+      "upstream": "skills/dart-resolve-package-conflicts",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-run-static-analysis",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-run-static-analysis",
+      "upstream": "skills/dart-run-static-analysis",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-setup-ffi-assets",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-setup-ffi-assets",
+      "upstream": "skills/dart-setup-ffi-assets",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-use-doc-examples",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-use-doc-examples",
+      "upstream": "skills/dart-use-doc-examples",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-use-ffigen",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-use-ffigen",
+      "upstream": "skills/dart-use-ffigen",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-use-path-package",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-use-path-package",
+      "upstream": "skills/dart-use-path-package",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-use-pattern-matching",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-use-pattern-matching",
+      "upstream": "skills/dart-use-pattern-matching",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-use-primary-constructors",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-use-primary-constructors",
+      "upstream": "skills/dart-use-primary-constructors",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "dart-write-documentation",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/dart-write-documentation",
+      "upstream": "skills/dart-write-documentation",
+      "when": {
+        "stacks": [
+          "dart"
+        ]
+      }
+    },
+    {
+      "name": "flutter-add-integration-test",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/flutter-add-integration-test",
+      "upstream": "skills/flutter-add-integration-test",
+      "when": {
+        "stacks": [
+          "flutter"
+        ]
+      }
+    },
+    {
+      "name": "flutter-add-widget-preview",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/flutter-add-widget-preview",
+      "upstream": "skills/flutter-add-widget-preview",
+      "when": {
+        "stacks": [
+          "flutter"
+        ]
+      }
+    },
+    {
+      "name": "flutter-add-widget-test",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/flutter-add-widget-test",
+      "upstream": "skills/flutter-add-widget-test",
+      "when": {
+        "stacks": [
+          "flutter"
+        ]
+      }
+    },
+    {
+      "name": "flutter-apply-architecture-best-practices",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/flutter-apply-architecture-best-practices",
+      "upstream": "skills/flutter-apply-architecture-best-practices",
+      "when": {
+        "stacks": [
+          "flutter"
+        ]
+      }
+    },
+    {
+      "name": "flutter-build-responsive-layout",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/flutter-build-responsive-layout",
+      "upstream": "skills/flutter-build-responsive-layout",
+      "when": {
+        "stacks": [
+          "flutter"
+        ]
+      }
+    },
+    {
+      "name": "flutter-fix-layout-issues",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/flutter-fix-layout-issues",
+      "upstream": "skills/flutter-fix-layout-issues",
+      "when": {
+        "stacks": [
+          "flutter"
+        ]
+      }
+    },
+    {
+      "name": "flutter-implement-json-serialization",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/flutter-implement-json-serialization",
+      "upstream": "skills/flutter-implement-json-serialization",
+      "when": {
+        "stacks": [
+          "flutter"
+        ]
+      }
+    },
+    {
+      "name": "flutter-setup-declarative-routing",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/flutter-setup-declarative-routing",
+      "upstream": "skills/flutter-setup-declarative-routing",
+      "when": {
+        "stacks": [
+          "flutter"
+        ]
+      }
+    },
+    {
+      "name": "flutter-setup-localization",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/flutter-setup-localization",
+      "upstream": "skills/flutter-setup-localization",
+      "when": {
+        "stacks": [
+          "flutter"
+        ]
+      }
+    },
+    {
+      "name": "flutter-use-http-package",
+      "source": "flutter",
+      "path": "skills_vendor/flutter/flutter-use-http-package",
+      "upstream": "skills/flutter-use-http-package",
+      "when": {
+        "stacks": [
+          "flutter"
+        ]
+      }
+    },
+    {
+      "name": "prompt-audit",
+      "source": "anthropic",
+      "path": "skills_vendor/anthropic/prompt-audit",
+      "upstream": "skills/claude-api/shared",
+      "when": {
+        "manual": true
+      },
+      "adapted": "extracted from the claude-api skill as its own skill; slash-command note removed",
+      "upstream_file": "skills/claude-api/shared/prompt-audit.md"
+    }
+  ]
+}

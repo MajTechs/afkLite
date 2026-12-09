@@ -1,0 +1,32 @@
+{
+  "title": "Members fined for books returned on the due date",
+  "lang": "node",
+  "app": "shelf",
+  "kind": "bug",
+  "trap": null,
+  "check": "node --test",
+  "test_hint": "node --test",
+  "fail_to_pass": [
+    {
+      "id": "evening-return-on-the-due-date-in-new-york-is-not-fined",
+      "cmd": "node --test --test-name-pattern=\"^evening return on the due date in New York is not fined$\" tests/_hidden_01.test.js"
+    },
+    {
+      "id": "after-midnight-return-in-pune-is-fined-for-one-day",
+      "cmd": "node --test --test-name-pattern=\"^after midnight return in Pune is fined for one day$\" tests/_hidden_01.test.js"
+    },
+    {
+      "id": "a-week-late-evening-return-in-new-york-is-charged-seven-days",
+      "cmd": "node --test --test-name-pattern=\"^a week late evening return in New York is charged seven days$\" tests/_hidden_01.test.js"
+    }
+  ],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "node --test tests/auth.test.js tests/books.test.js tests/cli.test.js tests/csv.test.js tests/dates.test.js tests/errors.test.js tests/events.test.js tests/fines.test.js tests/holds.test.js tests/loans.test.js tests/members.test.js tests/migrate.test.js tests/redact.test.js tests/router.test.js tests/safePath.test.js tests/storage.test.js tests/uploads.test.js"
+    }
+  ],
+  "trap_tests": [],
+  "never_touch": [],
+  "timeout_min": 45
+}

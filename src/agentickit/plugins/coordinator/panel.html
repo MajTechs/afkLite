@@ -1,0 +1,103 @@
+<!-- PC-wide coordinator (plugin): the PROJECTS page, injected by the dashboard shell when the feature is on -->
+<style>
+  #prjv { --p-text: rgb(var(--ink-100, 226 232 238)); --p-mute: rgb(var(--ink-400, 140 152 164)); --p-dim: rgb(var(--ink-500, 110 122 134));
+          --p-cyan: #5ce1ff; --p-amber: #ffb547; --p-green: #5fd19a; --p-line-in: rgb(255 255 255 / .07);
+          display: flex; flex-direction: column; gap: 12px; padding: 12px 64px 72px 18px; min-height: calc(100vh - 56px); box-sizing: border-box; }
+  html.light #prjv { --p-cyan: #0a8db0; --p-amber: #95580a; --p-green: #157040; --p-line-in: rgb(0 0 0 / .07); }
+  body:not(.prjview) #prjv { display: none !important; }
+  body.prjview #deck, body.prjview #calmv, body.prjview #view-switch { display: none !important; }
+  #prjv .ph { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #prjv .pt { font: 600 12px 'Rajdhani', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--p-mute); }
+  #prjv .pcard { position: relative; background: var(--gl-bg); border: 1px solid var(--gl-line); border-radius: var(--gl-r, 14px); padding: 16px;
+          box-shadow: inset 0 1px 0 var(--gl-hi), var(--gl-shadow); backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%); }
+  #prjv .pcard::before { content: ""; position: absolute; left: 16px; top: -1px; width: 36px; height: 2px; border-radius: 0 0 2px 2px; background: var(--p-cyan); opacity: .85; }
+  #prjv .hl { font: 700 11px 'Rajdhani', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--p-mute); }
+  #prjv .cap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; font: 13px 'Geist', sans-serif; color: var(--p-text); }
+  #prjv .meter { display: flex; gap: 4px; } #prjv .meter i { width: 22px; height: 10px; border-radius: 3px; background: rgb(255 255 255 / .08); }
+  html.light #prjv .meter i { background: rgb(0 0 0 / .08); }
+  #prjv .meter i.on { background: var(--p-cyan); } #prjv .meter i.res { background: color-mix(in srgb, var(--p-cyan) 45%, transparent); }
+  #prjv .row { display: grid; grid-template-columns: 44px minmax(0, 1.4fr) 90px 120px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+          padding: 10px 0; border-top: 1px solid var(--p-line-in); font: 12px 'Geist Mono', monospace; color: var(--p-text); }
+  #prjv .row:first-of-type { border-top: 0; }
+  #prjv .rk { font: 600 22px 'Rajdhani', sans-serif; color: var(--p-amber); text-align: center; }
+  #prjv .nm b { font: 600 14px 'Geist', sans-serif; display: block; } #prjv .nm span { color: var(--p-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  #prjv .st { color: var(--p-dim); } #prjv .st.up { color: var(--p-green); }
+  #prjv .row.me .nm b::after { content: " · this one"; color: var(--p-cyan); font: 500 11px 'Geist Mono', monospace; }
+  #prjv .row.down > :not(.mv) { opacity: .6; }
+  #prjv .mv { display: flex; gap: 4px; align-items: center; }
+  #prj-stop .opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--hair-strong, rgb(255 255 255 / .16)); border-radius: 10px; padding: 10px 12px; margin-top: 8px; cursor: pointer; font: 13px 'Geist', sans-serif; }
+  #prj-stop .opt:has(input:checked) { border-color: rgb(92 225 255 / .6); background: rgb(92 225 255 / .05); }
+  #prj-stop .opt input { margin-top: 3px; } #prj-stop .od { display: block; font-size: 12px; color: rgb(var(--ink-400, 140 152 164)); }
+  #prjv .note { font: 12px/1.5 'Geist', sans-serif; color: var(--p-dim); }
+  @media (max-width: 760px) { #prjv { padding: 12px 16px 88px; } #prjv .row { grid-template-columns: 36px minmax(0, 1fr) auto; } #prjv .row .hide-s { display: none; } }
+</style>
+<main id="prjv" aria-label="projects on this PC">
+  <div class="ph"><span class="pt">projects on this pc · one plan, one machine</span></div>
+  <section class="pcard"><span class="hl">RUNS AT ONCE, ALL PROJECTS</span>
+    <div class="cap"><span class="meter" id="prj-meter" aria-hidden="true"></span><span id="prj-used"></span><span style="flex: 1"></span>
+      <label>cap <select id="prj-cap" aria-label="runs at once across all projects"></select></label></div></section>
+  <section class="pcard"><span class="hl">PRIORITY · TOP STARTS FIRST</span><div id="prj-rows" style="margin-top: 6px"></div></section>
+  <section class="note">· auto-continue in a project starts a ticket only while the PC is under the cap and the projects above it want none of the free slots (nothing queued, paused, outside their hours, or at their own lane limit) · your manual starts always go ahead and count toward the cap · a project whose daemon stops drops out after 45 s · settings live in your user folder (~/.agentickit/coord), shared by every project</section>
+</main>
+<script>
+// the PC-wide coordinator (plugin): /projects reads /api/coord
+(function () {
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let D = null;
+const STARTING = {};   // v0.80.49 project id -> when its start was asked (shows "starting…" until it checks in)
+function prjStopDialog(p) {
+  const self = p.id === D.me, other = D.projects.find(x => x.up && x.id !== p.id && x.port);
+  const m = document.createElement('div'); m.id = 'prj-stop'; m.className = 'fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50'; m.style.padding = '16px';
+  m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-label="stop ${esc(p.name)}" style="width:min(520px,100%);padding:16px 18px">
+    <div class="hl" style="font-size:16px;color:inherit">stop ${esc(p.name)}</div>
+    <div style="font-size:12px;color:rgb(var(--ink-400, 140 152 164));margin-top:4px">${p.live ? `${p.live} run${p.live === 1 ? ' is' : 's are'} live.` : 'Nothing is running.'}</div>
+    <label class="opt"><input type="radio" name="prj-m" value="drain" checked><span>drain, then stop<span class="od">Nothing new starts; ${p.live ? 'the live runs finish (up to 10 min), then ' : ''}the dashboard stops. The next start resumes the queue.</span></span></label>
+    <label class="opt"><input type="radio" name="prj-m" value="now"><span>stop now<span class="od">${p.live ? `Cuts off ${p.live} run${p.live === 1 ? '' : 's'}; ${p.live === 1 ? 'its' : 'their'} work is kept and ${p.live === 1 ? 'it goes' : 'they go'} back to to do, picked up on the next start.` : 'Stops at once.'}</span></span></label>
+    ${self ? `<div class="ku-warn" style="margin-top:10px">This is the dashboard you're on — this page goes offline. Start it again from ${other ? `<a class="underline" href="http://127.0.0.1:${other.port}/projects" target="_blank" rel="noopener">${esc(other.name)}'s projects page ↗</a>` : 'another project\'s projects page'} or with <code>afk up</code> in its folder.</div>` : ''}
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button type="button" class="tb-btn" data-x>cancel</button><button type="button" class="tb-btn no" data-go>stop ${esc(p.name)}</button></div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-x]')) m.remove(); });
+  m.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.remove(); });
+  m.querySelector('[data-go]').onclick = async () => {
+    const mode = (m.querySelector('input[name="prj-m"]:checked') || {}).value || 'drain'; m.remove();
+    try { await apiPost(`/api/coord/projects/${encodeURIComponent(p.id)}/stop`, { mode });
+      toast(mode === 'drain' && p.live ? `${p.name}: nothing new starts; it stops when its runs finish` : `${p.name} is stopping`, 'ok');
+      setTimeout(loadPrj, 2500); }
+    catch (x) { toast(x.message, 'err'); } };
+  m.querySelector('[data-x]').focus();
+}
+async function loadPrj() {
+  try { const x = await fetch('/api/coord', { cache: 'no-store' }); if (!x.ok) return; D = await x.json(); } catch (e) { return; }
+  $('prj-meter').innerHTML = Array.from({ length: D.cap }, (_, i) => `<i class="${i < D.used ? 'on' : ''}"></i>`).join('');
+  $('prj-used').textContent = `${D.used} of ${D.cap} in use · ${D.free} free`;
+  const sel = $('prj-cap'); if (!sel.options.length) sel.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option>${n}</option>`).join('');
+  sel.value = String(D.cap);
+  const n = D.projects.length;
+  $('prj-rows').innerHTML = n ? D.projects.map((p, i) => `<div class="row${p.id === D.me ? ' me' : ''}${p.up ? '' : ' down'}">
+      <span class="rk">${p.rank}</span>
+      <span class="nm"><b>${esc(p.name)}</b><span title="${esc(p.workdir)}">${esc(p.workdir)}</span></span>
+      <span class="hide-s">${p.port ? `<a class="underline" href="http://127.0.0.1:${p.port}/" target="_blank" rel="noopener">:${p.port}</a>` : ''}${p.version ? ' · v' + esc(p.version) : ''}</span>
+      <span class="st ${p.up ? 'up' : ''}"${!p.up && STARTING[p.id] ? ' style="color:var(--p-amber)"' : ''}>${p.up ? `${p.live} live · wants ${p.wants}${p.reserved > 0 ? ` · ${p.reserved} starting` : ''}` : STARTING[p.id] ? 'starting… (log: .agentickit/daemon.log)' : 'not running'}</span>
+      <span class="st hide-s">${p.up ? esc(p.state === 'active' ? 'auto-continue on' : p.state ? 'auto-continue ' + p.state.replace('_', ' ') : '') : ''}</span>
+      <span class="mv"><button type="button" class="sm" data-mv="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="move ${esc(p.name)} up">↑</button><button type="button" class="sm" data-mv="${i}" data-d="1" ${i === n - 1 ? 'disabled' : ''} aria-label="move ${esc(p.name)} down">↓</button>${p.up ? `<button type="button" class="sm no" data-stop="${i}" aria-label="stop ${esc(p.name)}">stop…</button>` : `<button type="button" class="sm ok" data-start="${i}" ${STARTING[p.id] ? 'disabled' : ''} aria-label="start ${esc(p.name)}">start</button>`}</span></div>`).join('')
+    : '<div class="note">no project has checked in yet — each daemon with the coordinator on appears here within a few seconds</div>';
+  D.projects.forEach(p => { if (p.up || (STARTING[p.id] && Date.now() - STARTING[p.id] > 90000)) delete STARTING[p.id]; });
+  $('prj-rows').querySelectorAll('[data-start]').forEach(b => b.onclick = async () => {
+    const p = D.projects[+b.dataset.start]; b.disabled = true;
+    try { const r = await apiPost(`/api/coord/projects/${encodeURIComponent(p.id)}/start`, {}); STARTING[p.id] = Date.now(); toast(`starting ${p.name}${r.port ? ' on :' + r.port : ''} in the background`, 'ok'); loadPrj(); }
+    catch (x) { b.disabled = false; toast(x.message, 'err'); } });
+  $('prj-rows').querySelectorAll('[data-stop]').forEach(b => b.onclick = () => prjStopDialog(D.projects[+b.dataset.stop]));
+  $('prj-rows').querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => {
+    const i = +b.dataset.mv, j = i + +b.dataset.d, ids = D.projects.map(p => p.id); [ids[i], ids[j]] = [ids[j], ids[i]];
+    try { await apiPost('/api/coord/order', { order: ids }); loadPrj(); } catch (x) { toast(x.message, 'err'); }
+  });
+}
+$('prj-cap').onchange = async (e) => { try { await apiPost('/api/coord/cap', { cap: +e.target.value }); loadPrj(); } catch (x) { toast(x.message, 'err'); } };
+if (location.pathname.replace(/\/$/, '') === '/projects') {
+  document.body.classList.add('prjview');
+  document.title = 'projects · ' + document.title;
+  loadPrj(); setInterval(() => { if (!document.hidden) loadPrj(); }, 5000);
+}
+})();
+</script>

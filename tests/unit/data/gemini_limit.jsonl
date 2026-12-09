@@ -1,0 +1,3 @@
+{"type":"init","session_id":"g","model":"gemini-2.5-pro"}
+{"type":"error","message":"Quota exceeded, please try again later (429 RESOURCE_EXHAUSTED)"}
+{"type":"result","status":"error","error":"429 RESOURCE_EXHAUSTED"}

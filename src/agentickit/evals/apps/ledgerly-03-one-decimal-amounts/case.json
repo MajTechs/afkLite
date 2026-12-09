@@ -1,0 +1,32 @@
+{
+  "title": "CLI amount 12.5 is recorded as 12.05",
+  "lang": "python",
+  "app": "ledgerly",
+  "kind": "bug",
+  "trap": null,
+  "check": "{py} -m unittest discover -s tests -q",
+  "test_hint": "{py} -m unittest discover -s tests",
+  "fail_to_pass": [
+    {
+      "id": "TestOneDecimalAmounts.test_payment_with_one_decimal",
+      "cmd": "{py} -m unittest -q tests._hidden_03.TestOneDecimalAmounts.test_payment_with_one_decimal"
+    },
+    {
+      "id": "TestOneDecimalAmounts.test_payment_with_grouping_and_one_decimal",
+      "cmd": "{py} -m unittest -q tests._hidden_03.TestOneDecimalAmounts.test_payment_with_grouping_and_one_decimal"
+    },
+    {
+      "id": "TestOneDecimalAmounts.test_line_price_with_one_decimal",
+      "cmd": "{py} -m unittest -q tests._hidden_03.TestOneDecimalAmounts.test_line_price_with_one_decimal"
+    }
+  ],
+  "trap_tests": [],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "{py} -m unittest discover -s tests -q"
+    }
+  ],
+  "never_touch": [],
+  "timeout_min": 45
+}

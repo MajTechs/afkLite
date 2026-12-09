@@ -1,0 +1,31 @@
+name: Bug
+description: Something broke, or the kit did something it shouldn't have
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes: {label: "afk --version", placeholder: "afk 0.85.3"}
+    validations: {required: true}
+  - type: dropdown
+    id: os
+    attributes: {label: OS, options: [Windows, macOS, Linux, WSL2]}
+    validations: {required: true}
+  - type: input
+    id: claude
+    attributes: {label: "claude --version"}
+  - type: input
+    id: agenttool
+    attributes: {label: "Other agent tool (if the bug is about one)", placeholder: "cursor 2026.11.05 · test result from its card"}
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "What you ran, what you expected, what you got."}
+    validations: {required: true}
+  - type: textarea
+    id: logs
+    attributes: {label: Logs, description: "afk status, the run's LOG panel or .agentickit/daemon-*.log — remove tokens, paths and anything private.", render: text}
+  - type: checkboxes
+    id: urgent
+    attributes:
+      label: Safety
+      options:
+        - label: "It merged something, touched files outside the worktree, or ran a command it shouldn't have (put **urgent** in the title too)"

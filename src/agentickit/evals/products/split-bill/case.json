@@ -1,0 +1,6 @@
+{
+  "title": "Split-bill CLI with fewest-transfer settle-up (5 tickets)",
+  "tier": "standard",
+  "runtime": "node",
+  "timeout_min": 150
+}

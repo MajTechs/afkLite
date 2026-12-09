@@ -1,0 +1,6 @@
+{
+  "title": "Minimal line diff + unified output",
+  "tier": "standard",
+  "runtime": "node",
+  "timeout_min": 45
+}

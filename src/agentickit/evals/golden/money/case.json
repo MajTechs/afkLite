@@ -1,0 +1,6 @@
+{
+  "title": "Money in cents: parse, format, exact allocation",
+  "tier": "light",
+  "runtime": "node",
+  "timeout_min": 30
+}

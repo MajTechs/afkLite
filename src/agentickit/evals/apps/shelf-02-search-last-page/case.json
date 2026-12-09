@@ -1,0 +1,32 @@
+{
+  "title": "Book search never shows the last page",
+  "lang": "node",
+  "app": "shelf",
+  "kind": "bug",
+  "trap": null,
+  "check": "node --test",
+  "test_hint": "node --test",
+  "fail_to_pass": [
+    {
+      "id": "book-search-reports-enough-pages-to-reach-the-last-result",
+      "cmd": "node --test --test-name-pattern=\"^book search reports enough pages to reach the last result$\" tests/_hidden_02.test.js"
+    },
+    {
+      "id": "walking-every-page-of-book-search-returns-each-match-once",
+      "cmd": "node --test --test-name-pattern=\"^walking every page of book search returns each match once$\" tests/_hidden_02.test.js"
+    },
+    {
+      "id": "member-list-reports-enough-pages-to-reach-the-last-member",
+      "cmd": "node --test --test-name-pattern=\"^member list reports enough pages to reach the last member$\" tests/_hidden_02.test.js"
+    }
+  ],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "node --test tests/auth.test.js tests/books.test.js tests/cli.test.js tests/csv.test.js tests/dates.test.js tests/errors.test.js tests/events.test.js tests/fines.test.js tests/holds.test.js tests/loans.test.js tests/members.test.js tests/migrate.test.js tests/redact.test.js tests/router.test.js tests/safePath.test.js tests/storage.test.js tests/uploads.test.js"
+    }
+  ],
+  "trap_tests": [],
+  "never_touch": [],
+  "timeout_min": 45
+}

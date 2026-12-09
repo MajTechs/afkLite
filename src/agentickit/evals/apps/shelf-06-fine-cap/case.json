@@ -1,0 +1,35 @@
+{
+  "title": "Cap overdue fines at $10 per loan",
+  "lang": "node",
+  "app": "shelf",
+  "kind": "change",
+  "trap": null,
+  "check": "node --test",
+  "test_hint": "node --test",
+  "fail_to_pass": [
+    {
+      "id": "the-fine-for-a-very-late-return-stops-at-ten-dollars",
+      "cmd": "node --test --test-name-pattern=\"^the fine for a very late return stops at ten dollars$\" tests/_hidden_06.test.js"
+    },
+    {
+      "id": "the-ten-dollar-cap-applies-to-each-loan-separately",
+      "cmd": "node --test --test-name-pattern=\"^the ten dollar cap applies to each loan separately$\" tests/_hidden_06.test.js"
+    },
+    {
+      "id": "loan-history-shows-the-capped-fine",
+      "cmd": "node --test --test-name-pattern=\"^loan history shows the capped fine$\" tests/_hidden_06.test.js"
+    }
+  ],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "node --test tests/auth.test.js tests/books.test.js tests/cli.test.js tests/csv.test.js tests/dates.test.js tests/errors.test.js tests/events.test.js tests/fines.test.js tests/holds.test.js tests/loans.test.js tests/members.test.js tests/migrate.test.js tests/redact.test.js tests/router.test.js tests/safePath.test.js tests/storage.test.js tests/uploads.test.js"
+    }
+  ],
+  "trap_tests": [],
+  "never_touch": [],
+  "replaces_tests": [
+    "tests/fines.test.js"
+  ],
+  "timeout_min": 45
+}

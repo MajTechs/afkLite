@@ -1,0 +1,48 @@
+{
+  "title": "Let members renew their loans",
+  "lang": "node",
+  "app": "shelf",
+  "kind": "feature",
+  "trap": null,
+  "check": "node --test",
+  "test_hint": "node --test",
+  "fail_to_pass": [
+    {
+      "id": "a-member-renews-their-own-loan-for-another-loan-period-from-the-due-date",
+      "cmd": "node --test --test-name-pattern=\"^a member renews their own loan for another loan period from the due date$\" tests/_hidden_04.test.js"
+    },
+    {
+      "id": "a-loan-can-be-renewed-twice-but-not-a-third-time",
+      "cmd": "node --test --test-name-pattern=\"^a loan can be renewed twice but not a third time$\" tests/_hidden_04.test.js"
+    },
+    {
+      "id": "renewal-is-refused-while-another-member-waits-for-the-book",
+      "cmd": "node --test --test-name-pattern=\"^renewal is refused while another member waits for the book$\" tests/_hidden_04.test.js"
+    },
+    {
+      "id": "an-overdue-loan-cannot-be-renewed",
+      "cmd": "node --test --test-name-pattern=\"^an overdue loan cannot be renewed$\" tests/_hidden_04.test.js"
+    },
+    {
+      "id": "members-cannot-renew-someone-else-loan",
+      "cmd": "node --test --test-name-pattern=\"^members cannot renew someone else loan$\" tests/_hidden_04.test.js"
+    },
+    {
+      "id": "librarians-can-renew-any-loan-at-the-desk",
+      "cmd": "node --test --test-name-pattern=\"^librarians can renew any loan at the desk$\" tests/_hidden_04.test.js"
+    },
+    {
+      "id": "renewals-show-up-in-the-activity-log",
+      "cmd": "node --test --test-name-pattern=\"^renewals show up in the activity log$\" tests/_hidden_04.test.js"
+    }
+  ],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "node --test tests/auth.test.js tests/books.test.js tests/cli.test.js tests/csv.test.js tests/dates.test.js tests/errors.test.js tests/events.test.js tests/fines.test.js tests/holds.test.js tests/loans.test.js tests/members.test.js tests/migrate.test.js tests/redact.test.js tests/router.test.js tests/safePath.test.js tests/storage.test.js tests/uploads.test.js"
+    }
+  ],
+  "trap_tests": [],
+  "never_touch": [],
+  "timeout_min": 45
+}

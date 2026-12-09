@@ -1,0 +1,8 @@
+# Module map for multi-team mode (afk work --all-modules).
+# Rename to modules.yaml and adjust. Tag tickets with an indented "module: <name>" line.
+- name: frontend
+  paths: ["web/**", "app/**"]
+  hint: "Next.js app"
+- name: backend
+  paths: ["api/**", "server/**"]
+  hint: "Go API"

@@ -1,0 +1,98 @@
+/* v0.66 Settings window: glass like the dashboard's panels, settings grouped in cards, label left / control right,
+   search across every tab, a dot on what differs from the default, one bar to save or discard. Loaded after kit.css. */
+#rd-settings { background: rgb(2 4 8 / .55) !important; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.smodal.sv2 { position: relative; width: min(1120px, 96vw); height: min(88vh, 920px); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--gl-modal, rgb(14 18 25 / .86)) !important; border: 1px solid var(--gl-line) !important; border-radius: 14px !important;
+  backdrop-filter: blur(26px) saturate(150%); -webkit-backdrop-filter: blur(26px) saturate(150%); box-shadow: inset 0 1px 0 var(--gl-hi), 0 30px 80px rgb(0 0 0 / .5); }
+.smodal.sv2::before { content: ""; position: absolute; left: 22px; top: -1px; width: 56px; height: 2px; border-radius: 0 0 2px 2px; background: var(--c-cyan); box-shadow: 0 0 10px var(--c-cyan); }
+.sv2 .shead { gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--gl-line); }
+.sv2 .stitle { font: 700 16px 'Rajdhani', 'Geist', sans-serif; letter-spacing: .22em; color: rgb(var(--warm-400)); }
+.sv2 .spath { font: 12px 'Geist Mono', monospace; color: rgb(var(--ink-500)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sv2 .ssearch { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; width: min(300px, 40vw); border: 1px solid var(--gl-line); border-radius: 8px; background: var(--gl-in); color: rgb(var(--ink-400)); }
+.sv2 .ssearch:focus-within { border-color: rgb(92 225 255 / .6); }
+.sv2 .ssearch svg { width: 15px; height: 15px; flex: none; }
+.sv2 .ssearch input { flex: 1; min-width: 0; height: 100%; border: 0 !important; background: transparent !important; outline: none; font: 13px 'Geist', system-ui, sans-serif; color: rgb(var(--ink-100)); padding: 0; min-height: 0 !important; }
+.sv2 .sbody { display: grid; grid-template-columns: 216px minmax(0, 1fr); flex: 1; min-height: 0; }
+/* sections */
+.sv2 .stabs { padding: 12px 10px; gap: 2px; border-right: 1px solid var(--gl-line); background: transparent; overflow-y: auto; }
+.sv2 .stabs button { height: 34px; padding: 0 12px; border-radius: 8px; font: 500 13px 'Geist', system-ui, sans-serif; color: rgb(var(--ink-400)); display: flex; align-items: center; gap: 8px; text-align: left; position: relative; }
+.sv2 .stabs button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv2 .stabs button:hover { background: rgb(255 255 255 / .05); color: rgb(var(--ink-100)); }
+.sv2 .stabs button.on { background: rgb(var(--warm-500) / .12); color: rgb(var(--warm-400)); font-weight: 600; box-shadow: none; }
+.sv2 .stabs button.on::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: rgb(var(--warm-500)); }
+.sv2 .stabs button b { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+  font: 600 11px 'Geist Mono', monospace; background: rgb(var(--warm-500) / .18); color: rgb(var(--warm-400)); }
+.sv2 .stabs button:focus-visible { outline: 2px solid var(--c-cyan); outline-offset: -2px; }
+/* the pane */
+.sv2 .spane { overflow-y: auto; padding: 18px 22px 28px; display: flex; flex-direction: column; gap: 14px; scroll-padding-top: 12px; }
+.sv2 .sintro { font: 14px/1.55 'Geist', system-ui, sans-serif; color: rgb(var(--ink-300)); max-width: 78ch; padding: 0; margin: 0; border: 0; }
+.sv2 .scard, .sv2 .spane > .sfield:not(.srow), .sv2 .spane > div[id$="-panel"], .sv2 .spane > #mp-box > .sfield {
+  position: relative; background: var(--gl-in); border: 1px solid var(--gl-line); border-radius: 12px; padding: 4px 16px; }
+.sv2 .spane > .sfield:not(.srow), .sv2 .spane > div[id$="-panel"] { padding: 14px 16px; }
+.sv2 .spane > div[id$="-panel"]:empty { display: none; }
+.sv2 .scard::before { content: ""; position: absolute; left: 16px; top: -1px; width: 32px; height: 2px; border-radius: 0 0 2px 2px; background: var(--c-cyan); opacity: .8; }
+.sv2 .scard-h { display: flex; align-items: center; gap: 8px; padding: 12px 0 6px; font: 600 12px 'Rajdhani', 'Geist', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: rgb(var(--ink-400)); }
+.sv2 .scard-h .sm { margin-left: auto; letter-spacing: 0; text-transform: none; }
+/* one row per setting */
+.sv2 .srow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 6px 24px; align-items: start; padding: 12px 0; margin: 0; border: 0; border-top: 1px solid rgb(255 255 255 / .06); border-radius: 0; background: none; }
+html.light .sv2 .srow { border-top-color: rgb(0 0 0 / .07); }
+.sv2 .scard-h + .srow { border-top: 0; }
+.sv2 .srow.wide { grid-template-columns: minmax(0, 1fr); }
+.sv2 .srow.changed { background: none; border-left: 0; }
+.sv2 .srl { min-width: 0; }
+.sv2 .slabel { display: flex; align-items: center; gap: 6px; margin: 0 0 3px; font: 500 14px 'Geist', system-ui, sans-serif; color: rgb(var(--ink-100)); }
+.sv2 .slabel label { cursor: pointer; }
+.sv2 .sdot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: transparent; margin-left: -12px; }
+.sv2 .srow.changed .sdot { background: rgb(var(--warm-500)); box-shadow: 0 0 6px rgb(var(--warm-500)); }
+.sv2 .sreset { visibility: hidden; color: rgb(var(--ink-500)); border: 1px solid transparent; }
+.sv2 .srow.changed .sreset { visibility: visible; } .sv2 .sreset:hover { color: rgb(var(--warm-400)); border-color: var(--gl-line); }
+.sv2 .shint { margin: 0; color: rgb(var(--ink-400)) !important; max-width: 64ch; }
+.sv2 .shint:empty { display: none; }
+.sv2 .shint code, .sv2 .sx code { font-size: 12px; background: rgb(255 255 255 / .06); color: rgb(var(--ink-200)); border-radius: 4px; padding: 0 4px; }
+.sv2 .shelp { margin-top: 4px; }
+.sv2 .shelp summary { font-size: 12px; color: rgb(var(--ink-500)); text-decoration: none; cursor: pointer; list-style: none; width: max-content; }
+.sv2 .shelp summary::-webkit-details-marker { display: none; }
+.sv2 .shelp summary::before { content: "▸ "; } .sv2 .shelp[open] summary::before { content: "▾ "; }
+.sv2 .shelp summary:hover { color: rgb(var(--ink-200)); }
+.sv2 .shelp div { font-size: 13px; color: rgb(var(--ink-300)); border-left: 2px solid var(--gl-line); padding: 4px 10px; margin-top: 4px; max-width: 70ch; }
+/* controls, sized to what they hold */
+.sv2 .src { display: flex; justify-content: flex-end; min-width: 0; padding-top: 1px; }
+.sv2 .srow.wide .src { justify-content: stretch; }
+.sv2 .src :is(input[type=text], input[type=number], input[type=password], select, textarea) { width: 100%; max-width: none; height: 32px; padding: 0 10px; background: rgb(0 0 0 / .25); border: 1px solid var(--gl-line); border-radius: 8px; font: 13px 'Geist Mono', monospace; color: rgb(var(--ink-100)); }
+html.light .sv2 .src :is(input[type=text], input[type=number], input[type=password], select, textarea) { background: rgb(255 255 255 / .7); }
+.sv2 .src textarea { height: auto; min-height: 60px; padding: 8px 10px; line-height: 1.45; resize: vertical; }
+.sv2 .src :is(input, select, textarea):focus { outline: none; border-color: rgb(92 225 255 / .7); box-shadow: 0 0 0 3px rgb(92 225 255 / .12); }
+.sv2 .src.src-n input[type=number] { width: 120px; text-align: right; font-variant-numeric: tabular-nums; }
+.sv2 .src.src-m :is(input[type=text], input[type=password]) { width: 240px; }
+.sv2 .src-l :is(input) { width: 100%; }
+.sv2 .src select { width: auto; min-width: 160px; padding-right: 28px; }
+/* switches instead of checkboxes */
+.sswitch { position: relative; display: inline-flex; width: 38px; height: 22px; flex: none; cursor: pointer; }
+.sswitch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.sswitch span { position: absolute; inset: 0; border-radius: 999px; background: rgb(255 255 255 / .12); border: 1px solid var(--gl-line); transition: background .2s cubic-bezier(.22, 1, .36, 1); }
+.sswitch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: rgb(var(--ink-300)); transition: transform .2s cubic-bezier(.22, 1, .36, 1), background .2s; }
+.sswitch input:checked + span { background: rgb(var(--warm-500) / .85); border-color: transparent; }
+.sswitch input:checked + span::after { transform: translateX(16px); background: #fff; }
+.sswitch input:focus-visible + span { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
+html.light .sswitch span { background: rgb(0 0 0 / .12); }
+/* the save bar: only while something is unsaved */
+.sv2 .sbar { display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-top: 1px solid rgb(var(--warm-500) / .45); background: rgb(var(--warm-500) / .08); animation: k-in .2s cubic-bezier(.22, 1, .36, 1) both; }
+.sv2 .sbar[hidden] { display: none; }
+.sv2 .sbar #set-dirty-n { font: 500 13px 'Geist', system-ui, sans-serif; color: rgb(var(--warm-400)); }
+.sv2 .sbar-dot { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--warm-500)); box-shadow: 0 0 8px rgb(var(--warm-500)); }
+@media (max-width: 760px) {
+  .sv2 .sbody { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .sv2 .stabs { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--gl-line); padding: 8px; }
+  .sv2 .stabs button { flex: none; white-space: nowrap; } .sv2 .stabs button.on::before { left: 8px; right: 8px; top: auto; bottom: 0; width: auto; height: 2px; }
+  .sv2 .srow { grid-template-columns: minmax(0, 1fr); } .sv2 .src { justify-content: flex-start; }
+  .sv2 .spath { display: none; } .sv2 .ssearch { width: auto; flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .sswitch span, .sswitch span::after, .sv2 .sbar { transition: none !important; animation: none !important; } }
+/* light theme: the glass line is white there, so borders and fields need their own ink */
+html.light .smodal.sv2 { border-color: rgb(0 0 0 / .1) !important; }
+html.light .sv2 :is(.shead, .stabs) { border-color: rgb(0 0 0 / .08); }
+html.light .sv2 :is(.scard, .spane > .sfield:not(.srow), .spane > div[id$="-panel"], .spane > #mp-box > .sfield) { border-color: rgb(0 0 0 / .09); background: rgb(255 255 255 / .6); }
+html.light .sv2 .src :is(input[type=text], input[type=number], input[type=password], select, textarea), html.light .sv2 .ssearch { border-color: rgb(0 0 0 / .18); background: #fff; }
+html.light .sswitch span { background: rgb(0 0 0 / .16); border-color: rgb(0 0 0 / .12); }
+html.light .sswitch span::after { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); }
+.sv2 .mp-pc .d { color: rgb(var(--ink-400)) !important; }

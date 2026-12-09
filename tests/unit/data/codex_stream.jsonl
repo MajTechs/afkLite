@@ -1,0 +1,8 @@
+{"type":"thread.started","thread_id":"th-9"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"reasoning","text":"thinking"}}
+{"type":"item.started","item":{"id":"item_1","type":"command_execution","command":"bash -lc 'pytest -q'","aggregated_output":"","status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_1","type":"command_execution","command":"bash -lc 'pytest -q'","aggregated_output":"3 passed","exit_code":0,"status":"completed"}}
+{"type":"item.completed","item":{"id":"item_2","type":"file_change","changes":[{"path":"app.py","kind":"update"},{"path":"new.py","kind":"add"}],"status":"completed"}}
+{"type":"item.completed","item":{"id":"item_3","type":"agent_message","text":"Changed app.py.\nFINAL: BUILT abc1234"}}
+{"type":"turn.completed","usage":{"input_tokens":24763,"cached_input_tokens":24448,"output_tokens":122}}

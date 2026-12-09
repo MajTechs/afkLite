@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+const { LRU } = await import(pathToFileURL(path.join(process.env.REPO, 'src', 'lru.js')).href);
+const clock = (t = 0) => { const c = () => c.t; c.t = t; return c; };
+
+test('get and set', () => { const c = new LRU({ max: 2 }); assert.equal(c.set('a', 1), c); assert.equal(c.get('a'), 1); assert.equal(c.get('x'), undefined); });
+test('evicts least recently used', () => { const ev = []; const c = new LRU({ max: 2, onEvict: (k, v, r) => ev.push([k, v, r]) });
+  c.set('a', 1).set('b', 2); c.get('a'); c.set('c', 3); assert.deepEqual(c.keys(), ['c', 'a']); assert.deepEqual(ev, [['b', 2, 'lru']]); });
+test('peek and has do not change recency', () => { const c = new LRU({ max: 2 }); c.set('a', 1).set('b', 2); assert.equal(c.peek('a'), 1); assert.ok(c.has('a')); c.set('c', 3); assert.equal(c.has('a'), false); });
+test('replace does not evict or call onEvict', () => { const ev = []; const c = new LRU({ max: 2, onEvict: (...a) => ev.push(a) }); c.set('a', 1).set('b', 2).set('a', 9);
+  assert.equal(c.size, 2); assert.deepEqual(c.keys(), ['a', 'b']); assert.equal(c.get('a'), 9); assert.deepEqual(ev, []); });
+test('delete and clear', () => { const ev = []; const c = new LRU({ max: 3, onEvict: (...a) => ev.push(a) }); c.set('a', 1).set('b', 2);
+  assert.equal(c.delete('a'), true); assert.equal(c.delete('a'), false); c.clear(); assert.equal(c.size, 0); assert.deepEqual(ev, []); });
+test('ttl boundary', () => { const t = clock(1000); const c = new LRU({ max: 5, ttlMs: 100, now: t }); c.set('a', 1);
+  t.t = 1099; assert.equal(c.get('a'), 1); t.t = 1100; assert.equal(c.get('a'), undefined); assert.equal(c.has('a'), false); });
+test('expired entries are not counted and are reported', () => { const ev = []; const t = clock(); const c = new LRU({ max: 5, ttlMs: 10, now: t, onEvict: (k, v, r) => ev.push([k, r]) });
+  c.set('a', 1).set('b', 2, { ttlMs: 0 }); t.t = 10; assert.equal(c.size, 1); assert.deepEqual(c.keys(), ['b']); assert.deepEqual(ev, [['a', 'expired']]); });
+test('per-entry ttl overrides default', () => { const t = clock(); const c = new LRU({ max: 5, now: t }); c.set('a', 1, { ttlMs: 5 }); c.set('b', 2); t.t = 1e9; assert.deepEqual(c.keys(), ['b']); });
+test('set restarts ttl', () => { const t = clock(); const c = new LRU({ max: 5, ttlMs: 10, now: t }); c.set('a', 1); t.t = 8; c.set('a', 2); t.t = 15; assert.equal(c.get('a'), 2); });
+test('get does not restart ttl', () => { const t = clock(); const c = new LRU({ max: 5, ttlMs: 10, now: t }); c.set('a', 1); t.t = 8; c.get('a'); t.t = 10; assert.equal(c.get('a'), undefined); });
+test('expired entries do not push live ones out', () => { const ev = []; const t = clock(); const c = new LRU({ max: 2, now: t, onEvict: (k, v, r) => ev.push([k, r]) });
+  c.set('old', 1, { ttlMs: 5 }).set('live', 2); t.t = 5; c.set('new', 3); assert.deepEqual(c.keys(), ['new', 'live']); assert.deepEqual(ev, [['old', 'expired']]); });
+test('object keys compare by identity', () => { const k = {}; const c = new LRU({ max: 2 }); c.set(k, 'x'); assert.equal(c.get(k), 'x'); assert.equal(c.get({}), undefined); });
+test('bad options throw RangeError', () => { for (const o of [{ max: 0 }, { max: 1.5 }, { max: 2, ttlMs: -1 }, { max: 2, ttlMs: Infinity }]) assert.throws(() => new LRU(o), RangeError);
+  assert.throws(() => new LRU({ max: 2 }).set('a', 1, { ttlMs: -5 }), RangeError); });

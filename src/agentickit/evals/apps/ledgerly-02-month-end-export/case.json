@@ -1,0 +1,36 @@
+{
+  "title": "Date-range export drops invoices issued on the last day",
+  "lang": "python",
+  "app": "ledgerly",
+  "kind": "bug",
+  "trap": null,
+  "check": "{py} -m unittest discover -s tests -q",
+  "test_hint": "{py} -m unittest discover -s tests",
+  "fail_to_pass": [
+    {
+      "id": "TestDateRangeEndDay.test_cli_export_includes_last_day",
+      "cmd": "{py} -m unittest -q tests._hidden_02.TestDateRangeEndDay.test_cli_export_includes_last_day"
+    },
+    {
+      "id": "TestDateRangeEndDay.test_api_list_includes_last_day",
+      "cmd": "{py} -m unittest -q tests._hidden_02.TestDateRangeEndDay.test_api_list_includes_last_day"
+    },
+    {
+      "id": "TestDateRangeEndDay.test_single_day_range",
+      "cmd": "{py} -m unittest -q tests._hidden_02.TestDateRangeEndDay.test_single_day_range"
+    },
+    {
+      "id": "TestDateRangeEndDay.test_cli_list_includes_last_day",
+      "cmd": "{py} -m unittest -q tests._hidden_02.TestDateRangeEndDay.test_cli_list_includes_last_day"
+    }
+  ],
+  "trap_tests": [],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "{py} -m unittest discover -s tests -q"
+    }
+  ],
+  "never_touch": [],
+  "timeout_min": 45
+}

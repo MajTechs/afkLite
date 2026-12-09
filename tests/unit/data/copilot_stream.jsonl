@@ -1,0 +1,7 @@
+{"type":"session.start","data":{"sessionId":"cp-1"},"id":"e0"}
+{"type":"assistant.message_delta","data":{"deltaContent":"Run","messageId":"m1"},"id":"e1","ephemeral":true}
+{"type":"assistant.message","data":{"content":"Running the tests.","toolRequests":[{"toolCallId":"t1"}],"outputTokens":12},"id":"e2"}
+{"type":"tool.execution_start","data":{"toolCallId":"t1","toolName":"bash","arguments":{"command":"npm test"}},"id":"e3"}
+{"type":"tool.execution_complete","data":{"toolCallId":"t1","success":true,"result":"12 passing"},"id":"e4"}
+{"type":"assistant.message","data":{"content":"All green.\nFINAL: BUILT abc1234","toolRequests":[]},"id":"e5"}
+{"type":"result","timestamp":"2026-11-08T10:01:00Z","sessionId":"cp-1","exitCode":0,"usage":{"premiumRequests":1,"totalApiDurationMs":9000}}

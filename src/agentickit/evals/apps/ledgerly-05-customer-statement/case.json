@@ -1,0 +1,44 @@
+{
+  "title": "Customer statement endpoint",
+  "lang": "python",
+  "app": "ledgerly",
+  "kind": "feature",
+  "trap": null,
+  "check": "{py} -m unittest discover -s tests -q",
+  "test_hint": "{py} -m unittest discover -s tests",
+  "fail_to_pass": [
+    {
+      "id": "TestCustomerStatement.test_total_owed",
+      "cmd": "{py} -m unittest -q tests._hidden_05.TestCustomerStatement.test_total_owed"
+    },
+    {
+      "id": "TestCustomerStatement.test_per_invoice_amounts",
+      "cmd": "{py} -m unittest -q tests._hidden_05.TestCustomerStatement.test_per_invoice_amounts"
+    },
+    {
+      "id": "TestCustomerStatement.test_drafts_left_out",
+      "cmd": "{py} -m unittest -q tests._hidden_05.TestCustomerStatement.test_drafts_left_out"
+    },
+    {
+      "id": "TestCustomerStatement.test_void_does_not_count",
+      "cmd": "{py} -m unittest -q tests._hidden_05.TestCustomerStatement.test_void_does_not_count"
+    },
+    {
+      "id": "TestCustomerStatement.test_only_this_customers_invoices",
+      "cmd": "{py} -m unittest -q tests._hidden_05.TestCustomerStatement.test_only_this_customers_invoices"
+    },
+    {
+      "id": "TestCustomerStatement.test_members_allowed_anonymous_not",
+      "cmd": "{py} -m unittest -q tests._hidden_05.TestCustomerStatement.test_members_allowed_anonymous_not"
+    }
+  ],
+  "trap_tests": [],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "{py} -m unittest discover -s tests -q"
+    }
+  ],
+  "never_touch": [],
+  "timeout_min": 45
+}

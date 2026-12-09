@@ -1,0 +1,52 @@
+/* Needs-you inbox (plugin, v0.85.0) — the focus view's right column. Sizes from {11,12,13,14,16}. */
+body.focusview.fin-on #deck { grid-template-columns: minmax(0, 1fr) 460px; }
+body.focusview.fin-on #fside > .eb:first-child { display: none; }
+body.focusview.fin-on #fsd-need { max-height: none; flex: 1 1 0; min-height: 200px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+body.focusview.fin-on #fsd-log { flex: 0 0 auto; min-height: 0; height: 96px; }
+body.focusview.fin-on #af-toasts { right: auto !important; left: 16px; }
+@media (max-width: 1100px) { body.focusview.fin-on #deck { grid-template-columns: minmax(0, 1fr); } }
+.fin { display: flex; flex-direction: column; gap: 10px; font-family: 'Geist', system-ui, sans-serif; }
+.fin-hd { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 1; background: #070d12; padding: 2px 0 6px; box-shadow: 0 6px 8px -6px rgb(0 0 0 / .6); }
+html.light .fin-hd { background: #fbfcfd; box-shadow: 0 6px 8px -6px rgb(20 30 40 / .15); }
+.fin-hd b { font-size: 16px; font-weight: 700; color: rgb(var(--ink-100)); }
+.fin-hd .fin-n { font: 600 13px 'Geist Mono', monospace; color: rgb(var(--ink-900)); background: var(--c-amber); border-radius: 10px; padding: 0 8px; }
+.fin-hd .fin-n.z { background: rgb(var(--ink-600)); color: rgb(var(--ink-200)); }
+.fin-hd .fin-age { margin-left: auto; font-size: 12px; color: rgb(var(--ink-500)); }
+.fin-sec { display: flex; align-items: center; gap: 8px; font: 600 12px 'Geist Mono', monospace; letter-spacing: .04em; color: rgb(var(--ink-400)); text-transform: uppercase; margin-top: 4px; }
+.fin-sec .fin-sub { font: 400 12px 'Geist', sans-serif; letter-spacing: 0; text-transform: none; color: rgb(var(--ink-500)); }
+.fin-sec .fin-lnk { margin-left: auto; }
+.fin-lnk { background: none; border: 0; padding: 2px 4px; color: var(--c-cyan); font: 12px 'Geist', sans-serif; cursor: pointer; }
+.fin-lnk:hover { text-decoration: underline; }
+.fin-c { display: flex; flex-direction: column; gap: 8px; background: rgb(var(--ink-900) / .55); border: 1px solid var(--hair); border-radius: 10px; padding: 12px 14px; }
+html.light .fin-c { background: rgb(255 255 255 / .75); }
+.fin-c.m { border-color: rgb(95 211 141 / .4); }
+.fin-c.g { border-color: rgb(140 120 240 / .6); }
+.fin-c.s { border-color: rgb(255 122 92 / .5); }
+.fin-c.k { flex-direction: row; align-items: center; padding: 8px 14px; cursor: pointer; }
+.fin-c.k .fin-q { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fin-r { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fin-tk { font: 12px 'Geist Mono', monospace; color: rgb(var(--ink-300)); background: rgb(var(--ink-700) / .8); border-radius: 6px; padding: 2px 6px; }
+.fin-t { font-size: 14px; color: rgb(var(--ink-100)); min-width: 0; }
+.fin-ub { margin-left: auto; font-size: 12px; color: var(--c-amber); white-space: nowrap; }
+.fin-sx { font-size: 12px; font-weight: 600; color: var(--c-red); }
+.fin-q { font-size: 14px; line-height: 1.4; color: rgb(var(--ink-100)); overflow-wrap: anywhere; }
+.fin-d { font-size: 12px; line-height: 1.4; color: rgb(var(--ink-400)); overflow-wrap: anywhere; }
+.fin-d code { font-family: 'Geist Mono', monospace; }
+.fin-d .bad { color: var(--c-red); } .fin-d .amb { color: var(--c-amber); }
+.fin-ch { font-size: 13px; border-radius: 14px; padding: 4px 12px; border: 1px solid var(--hair-strong); background: rgb(var(--ink-800)); color: rgb(var(--ink-200)); cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fin-ch:hover { border-color: rgb(var(--ink-500)); }
+.fin-ch.on { border-color: rgb(140 120 240); background: rgb(140 120 240 / .22); color: rgb(var(--ink-100)); }
+.fin-ch.sg { border-style: dashed; border-color: var(--c-cyan); }
+.fin-ch.oth { background: transparent; border-style: dashed; color: rgb(var(--ink-400)); }
+.fin-in { flex: 1; min-width: 0; font-size: 13px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--hair-strong); background: rgb(var(--ink-900)); color: rgb(var(--ink-100)); }
+.fin-go { font-size: 13px; font-weight: 600; border: 0; border-radius: 6px; padding: 6px 14px; background: var(--c-green); color: rgb(var(--ink-900)); cursor: pointer; }
+.fin-go:disabled { opacity: .4; cursor: default; }
+.fin-go.warn { background: var(--c-amber); }
+.fin-b2 { font-size: 13px; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--hair-strong); background: rgb(var(--ink-800)); color: rgb(var(--ink-200)); cursor: pointer; }
+.fin-lt { background: none; border: 0; color: rgb(var(--ink-500)); font-size: 13px; padding: 6px 4px; cursor: pointer; }
+.fin-lt:hover { color: rgb(var(--ink-200)); }
+.fin-nt { font-size: 13px; line-height: 1.4; color: rgb(var(--ink-300)); border-left: 2px solid var(--c-amber); padding: 4px 10px; display: flex; gap: 8px; align-items: flex-start; }
+.fin-nt.e { border-left-color: var(--c-red); }
+.fin-nt span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fin-empty { font-size: 13px; color: rgb(var(--ink-500)); padding: 8px 0; }
+.fin-ch:focus-visible, .fin-go:focus-visible, .fin-b2:focus-visible, .fin-lt:focus-visible, .fin-lnk:focus-visible, .fin-c.k:focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 2px; }

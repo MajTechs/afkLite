@@ -1,0 +1,3 @@
+/* Learnings panel on the brain page (plugin). */
+.lp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 7px 0; border-top: 1px solid var(--line); font-size: 12px; } .lp .x { color: var(--mute); font-family: 'Geist Mono', monospace; font-size: 11px; margin-top: 2px; }
+.lp .b { display: flex; gap: 4px; } .lp .b .btn { height: 26px; padding: 0 9px; } .lp.v .x { color: var(--mute); }

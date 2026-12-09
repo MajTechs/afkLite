@@ -1,0 +1,13 @@
+/* v0.83.0 needs-you group card */
+.nh-data.nt-group { border-color: rgb(155 140 255 / .45); }
+.nh-data.nt-group::before { background: rgb(155 140 255); box-shadow: 0 0 8px rgb(155 140 255); }
+.nh-data.nt-group .nd-k { color: rgb(185 173 255); }
+.nt-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nt-q { font-size: 14px; }
+.nt-ub, .nh-ub { font: 11px 'Geist Mono', monospace; color: rgb(13 17 23); background: var(--c-warm, #ffb347); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.nt-t { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nt-t span { font: 11px 'Geist Mono', monospace; color: rgb(var(--ink-300)); background: rgb(255 255 255 / .06); border-radius: 6px; padding: 2px 6px; }
+.nt-t em { font: 11px 'Geist Mono', monospace; font-style: normal; color: rgb(var(--ink-500)); }
+.nt-a { display: flex; gap: 8px; }
+.nt-a input { min-width: 0; font-size: 12px; }
+html.light .nt-t span { background: rgb(0 0 0 / .05); }

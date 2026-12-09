@@ -1,0 +1,6 @@
+{
+  "title": "RFC 4180 CSV parse / stringify",
+  "tier": "light",
+  "runtime": "node",
+  "timeout_min": 30
+}

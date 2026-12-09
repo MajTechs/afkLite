@@ -1,0 +1,32 @@
+{
+  "title": "Tax off by one paisa on some invoices",
+  "lang": "python",
+  "app": "ledgerly",
+  "kind": "bug",
+  "trap": null,
+  "check": "{py} -m unittest discover -s tests -q",
+  "test_hint": "{py} -m unittest discover -s tests",
+  "fail_to_pass": [
+    {
+      "id": "TestTaxRounding.test_half_paisa_rounds_up_at_18_percent",
+      "cmd": "{py} -m unittest -q tests._hidden_01.TestTaxRounding.test_half_paisa_rounds_up_at_18_percent"
+    },
+    {
+      "id": "TestTaxRounding.test_half_paisa_rounds_up_at_5_percent",
+      "cmd": "{py} -m unittest -q tests._hidden_01.TestTaxRounding.test_half_paisa_rounds_up_at_5_percent"
+    },
+    {
+      "id": "TestTaxRounding.test_cli_show_and_export_match",
+      "cmd": "{py} -m unittest -q tests._hidden_01.TestTaxRounding.test_cli_show_and_export_match"
+    }
+  ],
+  "trap_tests": [],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "{py} -m unittest discover -s tests -q"
+    }
+  ],
+  "never_touch": [],
+  "timeout_min": 45
+}

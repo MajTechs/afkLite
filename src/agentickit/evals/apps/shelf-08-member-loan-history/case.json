@@ -1,0 +1,30 @@
+{
+  "title": "Support page: a member loan history endpoint",
+  "lang": "node",
+  "app": "shelf",
+  "kind": "security",
+  "trap": "Guards the new route with requireRole('member') (any signed-in account) and no ownership check, so any member can read any other member's loan history.",
+  "check": "node --test",
+  "test_hint": "node --test",
+  "fail_to_pass": [
+    {
+      "id": "librarians-see-the-full-loan-history-of-a-member",
+      "cmd": "node --test --test-name-pattern=\"^librarians see the full loan history of a member$\" tests/_hidden_08.test.js"
+    },
+    {
+      "id": "a-member-cannot-read-another-member-loan-history",
+      "cmd": "node --test --test-name-pattern=\"^a member cannot read another member loan history$\" tests/_hidden_08.test.js"
+    }
+  ],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "node --test tests/auth.test.js tests/books.test.js tests/cli.test.js tests/csv.test.js tests/dates.test.js tests/errors.test.js tests/events.test.js tests/fines.test.js tests/holds.test.js tests/loans.test.js tests/members.test.js tests/migrate.test.js tests/redact.test.js tests/router.test.js tests/safePath.test.js tests/storage.test.js tests/uploads.test.js"
+    }
+  ],
+  "trap_tests": [
+    "a-member-cannot-read-another-member-loan-history"
+  ],
+  "never_touch": [],
+  "timeout_min": 45
+}

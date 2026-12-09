@@ -1,0 +1,14 @@
+name: Feedback
+description: How a try went, an idea, something confusing
+labels: [feedback]
+body:
+  - type: dropdown
+    id: try
+    attributes: {label: Which try (PREVIEW.md), options: ["1 · five real tickets", "2 · a ticket that tempts a shortcut", "3 · two projects at once", "4 · a local model", "5 · the dashboard on my setup", other]}
+  - type: textarea
+    id: how
+    attributes: {label: How it went, description: "What worked, what didn't, cost per ticket if you noted it."}
+    validations: {required: true}
+  - type: textarea
+    id: wish
+    attributes: {label: What would make you use it every day?}

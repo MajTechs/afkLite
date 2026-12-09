@@ -1,0 +1,10 @@
+{"type":"init","timestamp":"2026-11-08T10:00:00Z","session_id":"g-1","model":"gemini-2.5-pro"}
+{"type":"message","role":"user","content":"brief"}
+{"type":"message","role":"assistant","content":"Looking at ","delta":true}
+{"type":"message","role":"assistant","content":"the code.","delta":true}
+{"type":"tool_use","tool_id":"c1","tool_name":"run_shell_command","parameters":{"command":"pytest -q"}}
+{"type":"tool_result","tool_id":"c1","tool_name":"run_shell_command","output":"3 passed","status":"success"}
+{"type":"tool_use","tool_id":"c2","tool_name":"replace","parameters":{"file_path":"app.py","old_string":"a","new_string":"b"}}
+{"type":"tool_result","tool_id":"c2","output":"ok","status":"success"}
+{"type":"message","role":"assistant","content":"Done.\nFINAL: BUILT abc1234"}
+{"type":"result","status":"success","stats":{"total_tokens":1200,"input_tokens":1000,"output_tokens":150,"cached_tokens":400}}

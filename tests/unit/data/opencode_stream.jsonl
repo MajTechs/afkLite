@@ -1,0 +1,6 @@
+{"type":"step_start","sessionID":"oc-1","part":{"type":"step-start","snapshot":"x"}}
+{"type":"text","sessionID":"oc-1","part":{"type":"text","text":"Reading README."}}
+{"type":"tool_use","sessionID":"oc-1","part":{"type":"tool","callID":"k1","tool":"read","state":{"status":"completed","input":{"filePath":"README.md"},"output":"<file>hi</file>"}}}
+{"type":"step_finish","sessionID":"oc-1","part":{"type":"step-finish","reason":"tool-calls","cost":0.001,"tokens":{"input":500,"output":20,"cache":{"read":100,"write":0}}}}
+{"type":"text","sessionID":"oc-1","part":{"type":"text","text":"Done.\nFINAL: BUILT abc1234"}}
+{"type":"step_finish","sessionID":"oc-1","part":{"type":"step-finish","reason":"stop","cost":0.002,"tokens":{"input":600,"output":30,"cache":{"read":0,"write":0}}}}

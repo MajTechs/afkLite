@@ -1,0 +1,56 @@
+{
+  "_comment": "afk hooks. The gate hook deliberately has NO 'timeout' key (Claude Code's default 600s) — if a project uses the hook timeout as its merge veto window (git.manual_pass_seconds), a larger timeout silently stretches that veto (UPGRADES §53). The done-gate Stop hook holds the session only while it decides (and an optional smoke check runs); 600s is plenty. v0.80.27: each hook command reads the project folder from the CLAUDE_PROJECT_DIR environment variable inside Python, so bash, cmd and PowerShell (Cursor on Windows) run it the same way.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy;runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.','.claude','hooks','afk_gate.py'),run_name='__main__')\""
+          },
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy;runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.','.claude','hooks','afk_hygiene.py'),run_name='__main__')\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy;runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.','.claude','hooks','afk_postedit.py'),run_name='__main__')\"",
+            "timeout": 90
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy;runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.','.claude','hooks','afk_done_gate.py'),run_name='__main__')\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "coder",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import os,runpy;runpy.run_path(os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or '.','.claude','hooks','afk_done_gate.py'),run_name='__main__')\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

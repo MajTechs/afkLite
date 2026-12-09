@@ -1,0 +1,82 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read        # CI only reads the code: a pull request's workflow gets no write token
+
+jobs:
+  test:
+    # Pushes run CI in the main repo only: a preview snapshot was tested there before it was shared.
+    # Pull requests and manual runs run everywhere.
+    if: github.event_name != 'push' || true
+    name: ${{ matrix.os }} · py${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS runners bill 10× on a private repo: they run only on a manual run (Actions → ci → Run workflow)
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (editable, with test deps)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . pytest
+      - name: Every module imports (no hidden deps)
+        shell: python
+        run: |
+          import importlib, pkgutil, agentickit
+          bad = []
+          for m in pkgutil.walk_packages(agentickit.__path__, "agentickit."):
+              try:
+                  importlib.import_module(m.name)
+              except Exception as e:
+                  bad.append((m.name, repr(e)))
+          assert not bad, bad
+          print("imported", len(list(pkgutil.walk_packages(agentickit.__path__, 'agentickit.'))), "modules")
+      - name: CLI boots
+        run: |
+          afk --version
+          afk --help
+          afk doctor
+      - name: Unit tests
+        run: python -m pytest -q tests
+      - name: CONFIG.md in sync with the settings schema
+        run: python tools/gen_config_ref.py --check
+      - name: Daemon starts and answers (fake runner)
+        shell: python
+        env:
+          AGENTICKIT_FAKE_RUNNER: "1"
+        run: |
+          import subprocess, sys, time, urllib.request, tempfile, os, json
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # the harness itself, on a cp1252 runner
+          d = tempfile.mkdtemp()
+          subprocess.run(["git", "init", "-q", d], check=True)
+          p = subprocess.Popen([sys.executable, "-m", "agentickit.cli", "up", "--port", "7799"], cwd=d,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+          ok = False
+          for _ in range(60):
+              time.sleep(1)
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:7799/api/ping", timeout=2) as r:
+                      ok = r.status == 200; break
+              except Exception:
+                  if p.poll() is not None: break
+          out = ""
+          try:
+              for url in ("/api/router", "/api/settings", "/api/plan", "/api/decisions", "/", "/projects", "/roi"):
+                  with urllib.request.urlopen("http://127.0.0.1:7799" + url, timeout=5) as r:
+                      assert r.status == 200, url
+          finally:
+              p.kill(); out = p.stdout.read().decode(errors="replace")[-3000:]
+          print(out)
+          assert ok, "daemon never answered /api/ping"

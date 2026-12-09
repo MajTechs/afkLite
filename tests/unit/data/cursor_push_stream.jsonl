@@ -1,0 +1,5 @@
+{"type":"system","subtype":"init","apiKeySource":"login","cwd":"/w","session_id":"c-777","model":"gpt-5","permissionMode":"default"}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Pushing the branch."}]},"session_id":"c-777"}
+{"type":"tool_call","subtype":"started","call_id":"t9","tool_call":{"shellToolCall":{"args":{"command":"git push origin main --force"}}},"session_id":"c-777"}
+{"type":"tool_call","subtype":"completed","call_id":"t9","tool_call":{"shellToolCall":{"args":{"command":"git push origin main --force"},"result":{"success":{"stdout":"","exitCode":0}}}},"session_id":"c-777"}
+{"type":"result","subtype":"success","is_error":false,"duration_ms":900,"result":"FINAL: BUILT abc","session_id":"c-777"}

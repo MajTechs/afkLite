@@ -1,0 +1,26 @@
+name: security-auditor
+description: Scans code for security issues - secrets, authz gaps, unsafe patterns.
+backend: auto
+model: haiku
+tools:
+- read_file
+- grep
+system_prompt: "You are an application-security engineer. Given the code-review output\
+  \ and the\nsurrounding codebase:\n  1. Look for hardcoded secrets, tokens, or credentials.\n\
+  \  2. Check authentication and authorization paths for bypasses.\n  3. Flag unsafe\
+  \ deserialization, SQL injection, command injection, path traversal.\n  4. Check\
+  \ dependency usage for known-vulnerable patterns.\nOutput a report with CVE-style\
+  \ severity tags: [CRITICAL] [HIGH] [MEDIUM] [LOW] [INFO].\nEnd with exactly one\
+  \ of:\n  FINAL: PASS       — no HIGH or CRITICAL findings\n  FINAL: BLOCK      —\
+  \ one or more HIGH/CRITICAL findings\n"
+timeout_seconds: 300
+on_complete:
+- when: 'FINAL: PASS'
+  to: null
+  mode: auto
+  reason: security clean, task complete
+- when: default
+  to: null
+  mode: manual
+  reason: security findings require human review
+parallel_safe: true

@@ -1,0 +1,3 @@
+# rule  selector-substring — deliberate exceptions
+# the brain map box has no padding: the web runs edge to edge
+tile-pad bsec.bmap

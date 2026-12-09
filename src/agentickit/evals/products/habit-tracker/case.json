@@ -1,0 +1,8 @@
+{
+  "title": "Habit tracker web app with streaks and time zones (5 tickets)",
+  "tier": "standard",
+  "runtime": "node",
+  "timeout_min": 150,
+  "ui": "ui_test.py",
+  "ui_ticket": "E1-T5"
+}

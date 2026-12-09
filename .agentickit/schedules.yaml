@@ -1,0 +1,14 @@
+# Cadence — scheduled tasks. The daemon polls every 30s.
+# cron syntax (croniter). Set enabled: false to pause one.
+
+- name: weekly-security-audit
+  cron: "0 9 * * 1"            # Mondays 09:00 UTC
+  native: true
+  kind: security-audit         # the kit's weekly audit (incremental since the last audited commit)
+  enabled: false               # enable when ready
+
+- name: work-the-backlog
+  cron: "0 6 * * 1-5"          # weekdays 06:00 UTC
+  native: true
+  prompt: "Work the next workable ticket on the board."
+  enabled: false

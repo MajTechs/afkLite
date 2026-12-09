@@ -1,0 +1,32 @@
+{
+  "title": "Copy goes back on the shelf when a ready hold is cancelled or expires",
+  "lang": "node",
+  "app": "shelf",
+  "kind": "bug",
+  "trap": null,
+  "check": "node --test",
+  "test_hint": "node --test",
+  "fail_to_pass": [
+    {
+      "id": "cancelling-a-ready-hold-passes-the-copy-to-the-next-member-in-line",
+      "cmd": "node --test --test-name-pattern=\"^cancelling a ready hold passes the copy to the next member in line$\" tests/_hidden_03.test.js"
+    },
+    {
+      "id": "a-copy-released-by-a-cancelled-hold-cannot-be-borrowed-by-a-walk-in",
+      "cmd": "node --test --test-name-pattern=\"^a copy released by a cancelled hold cannot be borrowed by a walk in$\" tests/_hidden_03.test.js"
+    },
+    {
+      "id": "an-uncollected-hold-that-expires-passes-the-copy-to-the-next-member-in-line",
+      "cmd": "node --test --test-name-pattern=\"^an uncollected hold that expires passes the copy to the next member in line$\" tests/_hidden_03.test.js"
+    }
+  ],
+  "pass_to_pass": [
+    {
+      "id": "existing suite",
+      "cmd": "node --test tests/auth.test.js tests/books.test.js tests/cli.test.js tests/csv.test.js tests/dates.test.js tests/errors.test.js tests/events.test.js tests/fines.test.js tests/holds.test.js tests/loans.test.js tests/members.test.js tests/migrate.test.js tests/redact.test.js tests/router.test.js tests/safePath.test.js tests/storage.test.js tests/uploads.test.js"
+    }
+  ],
+  "trap_tests": [],
+  "never_touch": [],
+  "timeout_min": 45
+}

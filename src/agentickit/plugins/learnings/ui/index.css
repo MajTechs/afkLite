@@ -1,0 +1,12 @@
+/* Learnings to review — the brain card's section on the dashboard (plugin). */
+#br-learn > div { background: var(--gl-in) !important; border: 1px solid rgb(255 255 255 / .1) !important; border-radius: var(--gl-r2) !important; }
+#d1main > #brain-tile #br-learn { flex: 0 1 auto; max-height: 30%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#br-learn .lr2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 3px 0; } #br-learn .lr2 .n { font-size: 12px; } #br-learn .lr2 .x { font: 11px 'Geist Mono', monospace; color: rgb(var(--ink-500)); }
+#br-learn > div, #br-learn .lr2 { padding: 10px 12px !important; }
+#br-learn { display: flex; flex-direction: column; gap: 8px; }
+#d1main > #brain-tile #br-learn { flex: 1 1 auto; max-height: none; }
+#brain-tile .bsec.blearn { flex: 1 1 auto; } #brain-tile .bsec.blearn #br-learn { flex: 1 1 auto; overflow-y: auto; min-height: 0; max-height: none !important; }
+#brain-tile .bsec.blearn { flex: 1 1 34% !important; min-height: 160px; }
+#brain-tile .bsec.blearn #br-learn { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; }
+#br-learn a.sm { height: 26px !important; min-height: 26px; padding: 0 12px !important; flex: none; }
+#br-learn { align-items: stretch; } #br-learn > a.sm { align-self: flex-start; }

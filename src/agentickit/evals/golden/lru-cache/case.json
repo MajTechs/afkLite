@@ -1,0 +1,6 @@
+{
+  "title": "LRU cache with TTL and evict reasons",
+  "tier": "light",
+  "runtime": "node",
+  "timeout_min": 30
+}

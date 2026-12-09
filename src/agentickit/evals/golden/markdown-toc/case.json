@@ -1,0 +1,6 @@
+{
+  "title": "Markdown table of contents with GitHub slugs",
+  "tier": "light",
+  "runtime": "node",
+  "timeout_min": 30
+}

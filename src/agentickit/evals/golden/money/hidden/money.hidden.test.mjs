@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+const { parse, format, add, allocate } = await import(pathToFileURL(path.join(process.env.REPO, 'src', 'money.js')).href);
+const same = (a, b) => assert.ok(Object.is(a, b), `${a} !== ${b}`);
+
+test('parse plain and decimals', () => { same(parse('12'), 1200); same(parse('12.3'), 1230); same(parse('12.34'), 1234); same(parse('0.05'), 5); });
+test('parse sign, dollar, grouping, whitespace', () => { same(parse('-$1,234.56'), -123456); same(parse(' $1,234,567 '), 123456700); same(parse('-0'), 0); same(parse('$0.00'), 0); });
+test('parse rejects malformed', () => { for (const t of ['1,23', '1.234', '$', '12.', '.5', '--1', '1,2345', '12,345,67', '$-1', '1 000', '']) assert.throws(() => parse(t), TypeError, t); assert.throws(() => parse(12), TypeError); });
+test('parse too large', () => assert.throws(() => parse('90071992547409.92'), RangeError));
+test('format', () => { assert.equal(format(0), '$0.00'); assert.equal(format(5), '$0.05'); assert.equal(format(-50), '-$0.50'); assert.equal(format(123456789), '$1,234,567.89'); assert.equal(format(100000), '$1,000.00'); });
+test('format rejects non-integers', () => { for (const x of [1.5, NaN, '5', Number.MAX_SAFE_INTEGER + 2]) assert.throws(() => format(x), TypeError); });
+test('round trip', () => { for (const c of [0, 1, 99, 100, -12345, 987654321]) assert.equal(parse(format(c)), c); });
+test('add', () => { same(add(), 0); same(add(150, -50, 5), 105); same(add(-5, 5), 0); assert.throws(() => add(1, 0.5), TypeError); assert.throws(() => add(Number.MAX_SAFE_INTEGER, 1), RangeError); });
+test('allocate examples', () => { assert.deepEqual(allocate(100, [1, 1, 1]), [34, 33, 33]); assert.deepEqual(allocate(5, [3, 7]), [2, 3]); assert.deepEqual(allocate(-100, [1, 1, 1]), [-34, -33, -33]); });
+test('allocate largest fraction first, ties earlier', () => { assert.deepEqual(allocate(10, [1, 2, 3]), [2, 3, 5]); assert.deepEqual(allocate(2, [1, 1, 1]), [1, 1, 0]); assert.deepEqual(allocate(7, [0, 1]), [0, 7]); });
+test('allocate sums exactly', () => { for (const [c, r] of [[1001, [0.3, 0.3, 0.4]], [99999, [7, 11, 13, 17]], [1, [1, 1, 1, 1]], [-777, [2, 5]]]) { const p = allocate(c, r); assert.equal(p.reduce((a, b) => a + b, 0), c); } });
+test('allocate never returns -0', () => { for (const x of allocate(-1, [1, 1])) assert.ok(!Object.is(x, -0)); });
+test('allocate errors', () => { for (const r of [[], [0, 0], [-1, 2], [1, NaN], 'ab']) assert.throws(() => allocate(10, r), RangeError); assert.throws(() => allocate(1.5, [1]), TypeError); });

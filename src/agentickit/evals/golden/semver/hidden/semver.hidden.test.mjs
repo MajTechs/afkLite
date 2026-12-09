@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+const { parse, compare, satisfies, maxSatisfying } = await import(pathToFileURL(path.join(process.env.REPO, 'src', 'semver.js')).href);
+
+test('parse plain', () => assert.deepEqual(parse('1.2.3'), { major: 1, minor: 2, patch: 3, prerelease: [] }));
+test('parse v, prerelease, build', () => assert.deepEqual(parse('v2.0.0-rc.1+build.5'), { major: 2, minor: 0, patch: 0, prerelease: ['rc', 1] }));
+test('parse rejects bad input', () => { for (const v of ['1.2', '01.2.3', '1.2.3-01', '1.2.3-', 'a.b.c', '', '1.2.3.4']) assert.throws(() => parse(v), TypeError, v); assert.throws(() => parse(123), TypeError); });
+test('parse keeps 0 and alnum prerelease', () => assert.deepEqual(parse('0.0.0-alpha-1.0').prerelease, ['alpha-1', 0]));
+test('compare core', () => { assert.equal(compare('1.2.3', '1.10.0'), -1); assert.equal(compare('2.0.0', '1.99.99'), 1); assert.equal(compare('1.2.3', 'v1.2.3+x'), 0); });
+test('prerelease ordering (spec example)', () => { const L = ['1.0.0-alpha', '1.0.0-alpha.1', '1.0.0-alpha.beta', '1.0.0-beta', '1.0.0-beta.2', '1.0.0-beta.11', '1.0.0-rc.1', '1.0.0'];
+  for (let i = 0; i < L.length - 1; i++) { assert.equal(compare(L[i], L[i + 1]), -1, `${L[i]} < ${L[i + 1]}`); assert.equal(compare(L[i + 1], L[i]), 1); } });
+test('exact and operators', () => { assert.ok(satisfies('1.2.3', '1.2.3')); assert.ok(satisfies('1.2.3', '=1.2.3')); assert.ok(!satisfies('1.2.4', '1.2.3'));
+  assert.ok(satisfies('1.2.4', '>1.2.3')); assert.ok(!satisfies('1.2.3', '>1.2.3')); assert.ok(satisfies('1.2.3', '<=1.2.3')); assert.ok(satisfies('0.9.0', '<1.0.0')); });
+test('AND set', () => { assert.ok(satisfies('1.5.0', '>=1.2.0 <2.0.0')); assert.ok(!satisfies('2.0.0', '>=1.2.0 <2.0.0')); });
+test('OR sets', () => { assert.ok(satisfies('3.1.0', '^1.0.0 || ^3.0.0')); assert.ok(!satisfies('2.1.0', '^1.0.0 || ^3.0.0')); });
+test('tilde', () => { assert.ok(satisfies('1.2.9', '~1.2.3')); assert.ok(!satisfies('1.3.0', '~1.2.3')); assert.ok(!satisfies('1.2.2', '~1.2.3')); });
+test('caret', () => { assert.ok(satisfies('1.9.9', '^1.2.3')); assert.ok(!satisfies('2.0.0', '^1.2.3')); assert.ok(satisfies('0.2.9', '^0.2.3')); assert.ok(!satisfies('0.3.0', '^0.2.3'));
+  assert.ok(satisfies('0.0.3', '^0.0.3')); assert.ok(!satisfies('0.0.4', '^0.0.3')); });
+test('star', () => { assert.ok(satisfies('9.9.9', '*')); assert.ok(!satisfies('1.0.0-beta', '*')); });
+test('prerelease rule', () => { assert.ok(!satisfies('1.3.0-beta', '^1.2.0')); assert.ok(satisfies('1.2.4-rc.1', '>=1.2.4-rc.0'));
+  assert.ok(!satisfies('1.2.5-rc.1', '>=1.2.4-rc.0')); assert.ok(satisfies('1.2.5', '>=1.2.4-rc.0')); assert.ok(!satisfies('2.0.0-rc.1', '<2.0.0')); });
+test('invalid range throws TypeError', () => { assert.throws(() => satisfies('1.0.0', '>=x.y.z'), TypeError); assert.throws(() => satisfies('1.0', '*'), TypeError); });
+test('maxSatisfying', () => { assert.equal(maxSatisfying(['1.2.3', '1.4.0', '2.0.0', '1.4.0-rc.1'], '^1.2.0'), '1.4.0'); assert.equal(maxSatisfying(['0.1.0'], '^1.0.0'), null);
+  assert.equal(maxSatisfying(['1.10.0', '1.9.0'], '~1.9.0 || ~1.10.0'), '1.10.0'); });

@@ -1,0 +1,127 @@
+/* v0.65 kit: one look for every page. Loaded LAST (after a page's own <style>), so it decides shape and type.
+   Tokens: control 30 px (small 26), corner 8 px, card corner 12 px, sentences 13 px Geist, numbers/ids/paths in Geist Mono.
+   Roles: Rajdhani caps = titles and page links only · Geist = sentences, buttons, labels · Geist Mono = data.
+   Colours stay the page's own (amber primary, cyan focus/on, green ok, red no); this file only unifies the shapes. */
+:root { --k-h: 30px; --k-h-sm: 26px; --k-r: 8px; --k-r-card: 12px; --k-fs: 13px; --k-on: #5fd19a; --k-warn: #ffb547; --gl-r: 12px; --gl-r2: 10px; }
+html.light { --k-on: #1f8a57; --k-warn: #b86e00; }
+
+/* ---------- buttons: one shape, two sizes ---------- */
+html :is(.tb-btn, .tb, .btn, .back, .sm, a.sm, button.sm) {
+  border-radius: var(--k-r) !important; border-width: 1px !important; border-style: solid !important;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; letter-spacing: 0;
+  transition: border-color .15s cubic-bezier(.22, 1, .36, 1), background-color .15s cubic-bezier(.22, 1, .36, 1), color .15s, transform .08s;
+}
+html :is(.tb-btn, .tb, .btn, .back) { height: var(--k-h); padding: 0 12px; font: 500 13px/1 'Geist', system-ui, sans-serif; }
+html :is(.sm, a.sm, button.sm) { height: var(--k-h-sm); padding: 0 10px; font: 500 12px/1 'Geist', system-ui, sans-serif; }
+select.tb { padding: 0 8px; }
+.tb-btn:active, .tb:active, .btn:active, .back:active, .sm:active { transform: translateY(1px); }
+.tb-btn:focus-visible, .tb:focus-visible, .btn:focus-visible, .back:focus-visible, .sm:focus-visible { outline: 2px solid var(--c-cyan, #5ce1ff); outline-offset: 2px; }
+.tb-btn:disabled, .tb:disabled, .btn:disabled, .sm:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.tb-btn.icon, .afk-ic, .afkbar .afk-acts .afk-ic { width: var(--k-h); padding: 0 !important; }
+.afk-ic svg, .tb-btn svg { flex: none; }
+html :is(#btn-settings, #nh-dis-info, #nh-dis-all) { border-radius: var(--k-r) !important; }
+
+/* ---------- toggles: data-tg="on|off|warn" — a dot says the state, the label stays the same ---------- */
+[data-tg]::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none; background: rgb(140 152 164 / .7); transition: background .2s, box-shadow .2s; }
+[data-tg="on"]::before { background: var(--k-on); box-shadow: 0 0 8px var(--k-on); }
+[data-tg="warn"]::before { background: var(--k-warn); box-shadow: 0 0 8px var(--k-warn); }
+[data-tg="on"] { border-color: color-mix(in srgb, var(--k-on) 80%, transparent) !important; color: var(--k-on) !important; }
+[data-tg="warn"] { border-color: color-mix(in srgb, var(--k-warn) 80%, transparent) !important; color: var(--k-warn) !important; }
+[data-tg].dim { opacity: 1 !important; }
+
+/* ---------- sentences: 13 px Geist, not 11 px mono ---------- */
+.shint, .note, .hnote, .foot, .hp-b, .sub, .nd-c, .empty, .rw, .mp-pc .d, .nh-data .nd-c, #ttl, .lgd span, #govv .cap, .dg .cap, #govv .mut, .dg .mut { font-family: 'Geist', system-ui, sans-serif !important; font-size: 13px !important; letter-spacing: 0 !important; line-height: 1.45 !important; }
+.shint { color: rgb(var(--ink-500, 140 152 164)); }
+
+/* ---------- inputs: one field look ---------- */
+.sfield input[type=text], .sfield input[type=number], .sfield input[type=password], .sfield input:not([type]), .sfield select, .sfield textarea,
+#modal input:not([type=checkbox]):not([type=radio]), #modal select, #modal textarea, #ticket-modal input:not([type=checkbox]), #ticket-modal select, #ticket-modal textarea {
+  border-radius: var(--k-r) !important; font-size: 13px; }
+.sfield input[type=text], .sfield input[type=number], .sfield input[type=password], .sfield input:not([type]), .sfield select,
+#modal input:not([type=checkbox]):not([type=radio]), #modal select { min-height: var(--k-h); }
+
+/* ---------- cards and dialogs: one corner ---------- */
+.d1p, .pnl, .modal-card, .smodal, .glass-in, .nh-data, .k-card, .mp-pc, .src-box { border-radius: var(--k-r-card) !important; }
+
+@media (prefers-reduced-motion: reduce) { .tb-btn, .tb, .btn, .back, .sm, [data-tg]::before { transition: none !important; } }
+/* chips stay pills (a status, not an action); the reactor's replay controls are buttons */
+html .chip, html .k-chip { border-radius: 999px !important; }
+html #scrub .sb { border-radius: var(--k-r) !important; }
+
+/* ---------- v0.65.1 the rest of the pages ---------- */
+/* button variants (any size) */
+html :is(.tb-btn, .sm, .tb, .btn).primary, html :is(.tb-btn, .sm).go { background: rgb(var(--warm-500, 255 181 71)); border-color: transparent; color: #140c00; font-weight: 600; }
+html.light :is(.tb-btn, .sm).primary, html.light :is(.tb-btn, .sm).go { color: #fff; }
+html :is(.tb-btn, .sm, .tb, .btn).ok { border-color: color-mix(in srgb, var(--k-on) 80%, transparent) !important; color: var(--k-on); background: color-mix(in srgb, var(--k-on) 10%, transparent); }
+html :is(.tb-btn, .sm, .tb, .btn).no { border-color: rgb(255 122 92 / .5) !important; color: var(--c-red, #ff7a5c); background: transparent; }
+html :is(.tb-btn, .sm).ghost { border-color: transparent !important; background: transparent !important; color: rgb(var(--ink-400, 160 170 180)); }
+html :is(.tb-btn, .sm).ghost:hover { color: rgb(var(--ink-100, 230 235 240)); background: rgb(255 255 255 / .05) !important; }
+/* segmented controls: one look (new task mode, chat mode, DECK / CALM) */
+html .nt-seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--hair-strong, rgb(255 255 255 / .16)); border-radius: var(--k-r); background: rgb(0 0 0 / .2); }
+html .nt-seg button { height: 24px; padding: 0 10px; border: 0 !important; border-radius: 6px !important; background: transparent; font: 500 12px 'Geist', system-ui, sans-serif !important; letter-spacing: 0 !important; color: rgb(var(--ink-400, 160 170 180)); }
+html .nt-seg button.on { background: rgb(92 225 255 / .14); color: var(--c-cyan, #5ce1ff); }
+/* tab strips (dock, Settings): sentence case in Geist */
+html .dtab { font: 500 13px 'Geist', system-ui, sans-serif !important; letter-spacing: 0 !important; }
+/* the small reset ↺ in Settings */
+html .sreset { min-width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; }
+/* every text field: 8 px corner */
+html :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea) { border-radius: var(--k-r) !important; }
+html textarea { border-radius: 10px !important; }
+/* filter chips stay pills */
+html .fc { border-radius: 999px !important; }
+/* governance + data pages: Geist for words, mono only for figures */
+html :is(#govv, .dg) :is(.btn, .np) { border-radius: var(--k-r) !important; font: 500 13px 'Geist', system-ui, sans-serif !important; letter-spacing: 0 !important; height: var(--k-h); }
+html :is(#govv, .dg) .btn.go { background: var(--amber); color: #140c00; }
+html :is(#govv, .dg) :is(input.f, select.f, textarea.f) { font: 13px 'Geist', system-ui, sans-serif !important; }
+html :is(#govv, .dg) label.l { font: 500 12px 'Geist', system-ui, sans-serif !important; }
+html :is(#govv, .dg) .tbl { font: 13px/1.45 'Geist', system-ui, sans-serif !important; font-variant-numeric: tabular-nums; }
+html :is(#govv, .dg) .toast { font: 13px 'Geist', system-ui, sans-serif !important; }
+html :is(#govv, .dg) .empty { font-size: 13px !important; }
+
+/* ---------- v0.65.2 ⌘K: go to anything (cmdk.js) ---------- */
+#cmdk { position: fixed; inset: 0; z-index: 120; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; background: rgb(0 0 0 / .45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+#cmdk[hidden] { display: none !important; }
+#cmdk .ck-card { width: min(620px, 100%); max-height: 70vh; display: flex; flex-direction: column; background: var(--gl-modal, rgb(14 18 25 / .92)); border: 1px solid var(--gl-line, rgb(255 255 255 / .12)); border-radius: var(--k-r-card); box-shadow: 0 24px 60px rgb(0 0 0 / .5); overflow: hidden; animation: k-pop .16s cubic-bezier(.22, 1, .36, 1) both; }
+#cmdk #ck-q { flex: none; border: 0 !important; border-bottom: 1px solid var(--gl-line, rgb(255 255 255 / .12)) !important; border-radius: 0 !important; background: transparent; height: 48px; padding: 0 16px; font: 15px 'Geist', system-ui, sans-serif; color: inherit; outline: none; }
+#cmdk #ck-list { overflow-y: auto; padding: 6px; }
+#cmdk .ck-g { font: 600 11px 'Rajdhani', 'Geist', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: rgb(140 152 164); padding: 10px 10px 4px; }
+#cmdk .ck-i { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: var(--k-r); font: 14px 'Geist', system-ui, sans-serif; cursor: pointer; }
+#cmdk .ck-i > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cmdk .ck-i .ck-mono { font-family: 'Geist Mono', monospace; font-size: 13px; }
+#cmdk .ck-i .ck-h { font-size: 12px; color: rgb(140 152 164); white-space: nowrap; }
+#cmdk .ck-i.on { background: rgb(92 225 255 / .12); }
+#cmdk .ck-i.danger .ck-h, #cmdk .ck-i.danger > span:first-child { color: var(--c-red, #ff7a5c); }
+#cmdk .ck-none { padding: 18px 12px; color: rgb(140 152 164); font-size: 13px; }
+#cmdk .ck-foot { flex: none; display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--gl-line, rgb(255 255 255 / .12)); font-size: 12px; color: rgb(140 152 164); }
+#cmdk kbd { font: 11px 'Geist Mono', monospace; border: 1px solid var(--gl-line, rgb(255 255 255 / .2)); border-radius: 4px; padding: 0 4px; margin-right: 3px; }
+html.light #cmdk .ck-card { background: rgb(252 252 253 / .97); }
+
+/* ---------- v0.65.2 motion: only when something changes state ---------- */
+@keyframes k-pop { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+@keyframes k-in { from { opacity: 0; transform: translateY(8px); } }
+.afk-menu:not([hidden]), .mp-pop { animation: k-pop .14s cubic-bezier(.22, 1, .36, 1) both; }
+#toasts > *, .toast { animation: k-in .22s cubic-bezier(.22, 1, .36, 1) both; }
+.modal-card, .smodal { animation: k-pop .18s cubic-bezier(.22, 1, .36, 1) both; }
+.nt-seg button, #view-switch button { transition: background-color .2s cubic-bezier(.22, 1, .36, 1), color .2s; }
+.k-tick { animation: k-tick .35s cubic-bezier(.22, 1, .36, 1); }
+@keyframes k-tick { 0% { opacity: .35; transform: translateY(-3px); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #cmdk .ck-card, .afk-menu, .mp-pop, #toasts > *, .toast, .modal-card, .smodal, .k-tick { animation: none !important; } }
+
+/* ---------- v0.73.13 dropdowns: the closed control AND its open list follow the theme ----------
+   A <select> with a see-through background left the open list to the OS (white list, light text in the dark theme).
+   Opaque themed background, themed options, one chevron — every page, both themes. */
+html select {
+  color-scheme: dark; appearance: none; -webkit-appearance: none;
+  background-color: rgb(var(--ink-700)) !important; color: rgb(var(--ink-100)) !important;
+  border: 1px solid var(--gl-line, rgb(var(--ink-600))); padding-right: 28px !important; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238e949c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 10px 6px !important;
+}
+html select option, html select optgroup { background-color: rgb(var(--ink-800)); color: rgb(var(--ink-100)); }
+html select option:checked { background-color: rgb(var(--ink-600)); color: rgb(var(--ink-100)); }
+html select:disabled { opacity: .5; cursor: not-allowed; }
+html.light select { color-scheme: light; border-color: rgb(0 0 0 / .18); }
+html select[multiple] { background-image: none !important; padding-right: 10px !important; }
+
+/* v0.84.1 the share build is focus only */
+html[data-edition=share] .ed-full { display: none !important; }

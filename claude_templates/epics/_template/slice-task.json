@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "ticket": "<EPIC-ID>.<n>",
+  "epic": "<EPIC-ID>",
+  "title": "<slice title>",
+  "branch": "<epic-id>.<n>",
+  "feature_switch": "<kFeatureName>",
+  "smoke": "<the one fast command that proves the slice is wired, e.g. ctest -R Foo>",
+  "items": [
+    {"id": "A1", "text": "<acceptance item — observable behaviour>", "check": "<a REAL test or command that proves A1>", "passes": false, "evidence": ""},
+    {"id": "A2", "text": "<acceptance item>", "check": "<real test/command>", "passes": false, "evidence": ""}
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "title": "GST invoice REST API (5 tickets)",
+  "tier": "standard",
+  "runtime": "node",
+  "timeout_min": 150
+}

@@ -1,0 +1,6 @@
+{
+  "title": "HTTP path router with precedence rules",
+  "tier": "standard",
+  "runtime": "node",
+  "timeout_min": 45
+}

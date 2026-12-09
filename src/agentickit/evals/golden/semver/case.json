@@ -1,0 +1,6 @@
+{
+  "title": "Semver parse / compare / ranges",
+  "tier": "standard",
+  "runtime": "node",
+  "timeout_min": 45
+}

@@ -1,0 +1,5 @@
+/* v0.83.0 attention tile in the needs-you strip */
+.att-tile { font-size: 11px; line-height: 1.4; color: rgb(var(--ink-400)); margin-top: 4px; overflow-wrap: anywhere; min-width: 0; }
+.att-tile .att-n { color: rgb(var(--ink-100)); font-weight: 600; }
+.att-tile .att-dn { color: rgb(var(--green-400)); font-weight: 500; }
+.att-tile .att-up { color: var(--c-red); font-weight: 500; }

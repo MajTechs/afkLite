@@ -1,0 +1,4 @@
+[
+  { "id": "b_000000000001", "title": "The Hobbit", "author": "J. R. R. Tolkien", "isbn": "978-0-261-10221-7", "copies": 2 },
+  { "id": "b_000000000002", "title": "Emma", "author": "Jane Austen", "copies": 1 }
+]
