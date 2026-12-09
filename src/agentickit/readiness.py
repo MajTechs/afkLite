@@ -94,12 +94,18 @@ def rules(w: Path, text: str, next_step: bool = False) -> tuple[str, str]:
         if not _secret_set(w, m.group(1)):
             return "wait", f"it needs the secret {m.group(1)}, which isn't set (add it to .agentickit/secrets.env)"
     root = str(Path(w).resolve()).replace("\\", "/").lower()
+    short = str(Path(w)).replace("\\", "/").lower()   # v0.85.4 a Windows 8.3 short form of the same folder
     prose = _prose(t)
     unsure = ""
     for m in _ABS_PATH.finditer(prose):
         p = m.group(1).rstrip(".:")
         norm = p.replace("\\", "/").lower()
-        if norm.startswith(root) or ".agentickit" in norm or _EXAMPLE_HOME.search(norm):
+        try:
+            long_ = str(Path(p).resolve()).replace("\\", "/").lower()
+        except OSError:
+            long_ = norm
+        if norm.startswith(root) or norm.startswith(short) or long_.startswith(root) or ".agentickit" in norm \
+                or _EXAMPLE_HOME.search(norm):
             continue
         try:
             if Path(p).exists():

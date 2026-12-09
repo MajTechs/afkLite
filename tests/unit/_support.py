@@ -16,6 +16,9 @@ OLD_DATE = "2026-01-01T00:00:00+00:00"     # for commits that predate a run's st
 def git(cwd, *args, env=None, check=True) -> str:
     e = dict(os.environ)
     e["GIT_OPTIONAL_LOCKS"] = "0"
+    for k, v in (("GIT_AUTHOR_NAME", "kit-test"), ("GIT_AUTHOR_EMAIL", "kit-test@example.invalid"),
+                 ("GIT_COMMITTER_NAME", "kit-test"), ("GIT_COMMITTER_EMAIL", "kit-test@example.invalid")):
+        e.setdefault(k, v)   # v0.85.4 a CI machine has no git identity; a commit in a test must not need one
     e.update(env or {})
     r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True,
                        encoding="utf-8", errors="replace", env=e)

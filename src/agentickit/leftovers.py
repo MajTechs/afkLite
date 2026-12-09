@@ -12,6 +12,13 @@ def _inside(p: str, root: str) -> bool:
     return bool(p) and (p == root or p.startswith(root + "/"))
 
 
+def _long(p: str) -> str:
+    try:
+        return str(Path(p).resolve()).replace("\\", "/").lower()
+    except OSError:
+        return p
+
+
 def find_leftovers(worktree: Path, workdir: Path | None = None) -> list:
     try:
         import psutil
@@ -20,6 +27,9 @@ def find_leftovers(worktree: Path, workdir: Path | None = None) -> list:
     wt = str(Path(worktree).resolve()).replace("\\", "/").lower().rstrip("/")
     if not wt or "/.agentickit/worktrees/" not in wt + "/":
         return []                          # only a kit worktree, never the main checkout
+    # v0.85.4 a Windows path can come in its 8.3 short form (C:/Users/RUNNER~1/...) and resolve to the long one: a
+    # process started in the short form reports that form, so both are matched
+    roots = {wt} | ({str(worktree).replace("\\", "/").lower().rstrip("/")} if Path(worktree).is_absolute() else set())
     me = {os.getpid()}
     try:
         me |= {p.pid for p in psutil.Process().parents()}
@@ -31,7 +41,9 @@ def find_leftovers(worktree: Path, workdir: Path | None = None) -> list:
             if p.info["pid"] in me:
                 continue
             cmd = " ".join(p.info.get("cmdline") or [])
-            if _inside(p.info.get("cwd") or "", wt) or wt in cmd.replace("\\", "/").lower():
+            cwd = p.info.get("cwd") or ""
+            low = cmd.replace("\\", "/").lower()
+            if any(_inside(cwd, r) or r in low for r in roots) or (cwd and _inside(_long(cwd), wt)):
                 out.append(p)
         except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
             continue

@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: input
     id: version
-    attributes: {label: "afk --version", placeholder: "afk 0.85.3"}
+    attributes: {label: "afk --version", placeholder: "afk 0.85.4"}
     validations: {required: true}
   - type: dropdown
     id: os
