@@ -26,6 +26,26 @@ def replace(src, dst, tries: int = 10, first_wait: float = 0.03) -> None:
             wait = min(wait * 2, 0.5)
 
 
+def read_text(path, encoding: str = "utf-8", tries: int = 10, first_wait: float = 0.03) -> str:
+    """v0.85.5 Path.read_text, retried on PermissionError for about 2.5 s: on Windows a file another process is
+    swapping in with os.replace can't be opened for that moment. POSIX: one call."""
+    from pathlib import Path as _P
+    wait = first_wait
+    for i in range(max(1, tries)):
+        try:
+            return _P(path).read_text(encoding=encoding)
+        except PermissionError:
+            if not _windows() or i == tries - 1:
+                raise
+            time.sleep(wait)
+            wait = min(wait * 2, 0.5)
+    return ""
+
+
+def _windows() -> bool:
+    return os.name == "nt"
+
+
 def write_text_atomic(path, text: str, encoding: str = "utf-8") -> None:
     """v0.80.52 a file several processes write (the daemon registry, PC-wide stores): a temp file of this process and
     thread (a shared `x.tmp` collided between dashboards), then the Windows-safe replace above."""

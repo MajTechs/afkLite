@@ -73,7 +73,10 @@ jobs:
                   if p.poll() is not None: break
           out = ""
           try:
-              for url in ("/api/router", "/api/settings", "/api/plan", "/api/decisions", "/", "/projects", "/roi"):
+              urls = ["/api/router", "/api/settings", "/api/plan", "/api/decisions", "/", "/projects"]
+              if os.path.isdir(os.path.join("src", "agentickit", "plugins", "roi")):   # a build without the ROI feature has no /roi
+                  urls.append("/roi")
+              for url in urls:
                   with urllib.request.urlopen("http://127.0.0.1:7799" + url, timeout=5) as r:
                       assert r.status == 200, url
           finally:

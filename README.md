@@ -7,7 +7,7 @@ few questions the agents can't decide alone, and approve the merges.
 It runs against your own models: any OpenAI-style endpoint your organisation hosts. Nothing is sent anywhere except
 to the model endpoint you configure.
 
-Version **0.85.4** · beta. Built and maintained by Mohd Amir Javed. Issues and pull requests: https://github.com/MajTechs/afkLite
+Version **0.85.5** · beta. Built and maintained by Mohd Amir Javed. Issues and pull requests: https://github.com/MajTechs/afkLite
 
 ![The focus view: key numbers, the board, and NEEDS YOU with a merge to approve and decisions answered in place](docs/assets/focus-dark.png)
 

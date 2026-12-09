@@ -321,8 +321,8 @@ def build(root: Path, keep: list[str], out: Path, profile: str = "", source: str
         for f in sorted(out.rglob("*")):   # the shared repo's own address and version in its docs
             if f.is_file() and (f.suffix in (".md", ".html", ".py", ".toml", ".txt") or f.name == "LICENSE"):
                 t = f.read_text(encoding="utf-8", errors="strict") if f.stat().st_size < 4_000_000 else ""
-                if "https://github.com/MajTechs/afkLite" in t or "0.85.4" in t:
-                    f.write_text(t.replace("https://github.com/MajTechs/afkLite", repo).replace("0.85.4", _v), encoding="utf-8")
+                if "https://github.com/MajTechs/afkLite" in t or "0.85.5" in t:
+                    f.write_text(t.replace("https://github.com/MajTechs/afkLite", repo).replace("0.85.5", _v), encoding="utf-8")
     # the release hashes: gone with the integrity check, else rebuilt for exactly these files
     if "integrity" in pl["drop"]:
         for rel in ("src/agentickit/kit-manifest.json", "tools/mkmanifest.py"):

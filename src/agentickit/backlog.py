@@ -9,7 +9,7 @@ Statuses: todo | in_progress | done | blocked (aliases normalized).
 Prose and <!-- comments --> are preserved verbatim on writes.
 """
 from __future__ import annotations
-from .fsutil import replace as _fsreplace
+from .fsutil import read_text as _fsread, replace as _fsreplace
 
 import os
 import re
@@ -623,7 +623,7 @@ class Backlog:
             lines = self.lines
             base = getattr(self, "_base", None)
             try:
-                now = self.path.read_text(encoding="utf-8").split("\n") if self.path.exists() else []
+                now = _fsread(self.path).split("\n") if self.path.exists() else []   # v0.85.5 retried on Windows
             except OSError:
                 now = None
             if base is not None and now is not None and now != base:
@@ -660,7 +660,7 @@ class Backlog:
 
 def load_backlog(path: Path | str) -> Backlog:
     path = Path(path)
-    raw = path.read_text(encoding="utf-8") if path.exists() else ""
+    raw = _fsread(path) if path.exists() else ""   # v0.85.5 a writer swapping the file in (Windows) is retried, not fatal
     lines = raw.split("\n")
 
     # Track comment blocks so tickets inside <!-- --> are ignored

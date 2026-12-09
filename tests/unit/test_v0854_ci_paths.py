@@ -57,5 +57,32 @@ class NoGitIdentity(unittest.TestCase):
         self.assertEqual(git(d, "log", "--format=%an", env=env), "kit-test")
 
 
+class ReadWhileReplaced(unittest.TestCase):
+    """v0.85.5 Windows: a file another process is swapping in can't be opened for a moment. A read retries instead of
+    failing; a BACKLOG save that couldn't read the newer file used to skip the merge and overwrite it."""
+
+    def test_read_retries_on_windows(self):
+        from unittest import mock
+        from agentickit import fsutil
+        p = Path(tempfile.mkdtemp()) / "BACKLOG.md"
+        p.write_text("x", encoding="utf-8")
+        real = Path.read_text
+        calls = {"n": 0}
+        def flaky(self, *a, **k):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise PermissionError(13, "in use")
+            return real(self, *a, **k)
+        with mock.patch.object(fsutil, "_windows", lambda: True), mock.patch.object(Path, "read_text", flaky), \
+                mock.patch.object(fsutil.time, "sleep", lambda s: None):
+            self.assertEqual(fsutil.read_text(p), "x")
+        self.assertEqual(calls["n"], 3)
+
+    def test_backlog_reads_through_it(self):
+        src = (Path(__file__).resolve().parents[2] / "src" / "agentickit" / "backlog.py").read_text(encoding="utf-8")
+        self.assertIn("raw = _fsread(path)", src)
+        self.assertIn("now = _fsread(self.path)", src)
+
+
 if __name__ == "__main__":
     unittest.main()
