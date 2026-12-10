@@ -1,4 +1,4 @@
-# afkLite — configuration reference (v0.85.5)
+# afkLite — configuration reference (v0.85.6)
 
 Everything lives in `.agentickit/config.yaml` (plus `.agentickit/models.json`,
 `.agentickit/secrets.env`, `.agentickit/schedules.yaml`). Unknown keys are ignored, so a config
@@ -505,6 +505,7 @@ _Commands that must be green before a kit merge, which paths count as security-s
 | `worktree.provision.link` | list | — | **Worktree setup: link** — Folders to link instead of copying (symlink; a junction on Windows). |
 | `worktree.provision.run` | list | — | **Worktree setup: run** — Commands run once in a new worktree, and again when its lockfile changes (10 min each). |
 | `security.firewall` | one of `warn` / `block` / `off` | `warn` | **Command firewall** — Every agent shell command is read with ~, $HOME and %USERPROFILE% expanded: a delete of your home folder, a drive root, the repository root or anything outside the worktree, a move out of the worktree, or a script that does so is flagged. warn: the agent is told and a security event is logged. block: the command is denied. |
+| `security.guard_unreachable` | one of `block` / `allow` | `block` | **When the guard can't be asked** — block: a guarded tool call (edits, reads, shell, web) that this daemon didn't answer — busy past the hook's timeout, restarting or stopped — is refused, and the agent tries again. allow: it runs unchecked (Claude Code's default). Needs Claude Code 2.1.295 or later; an older one can't block and the dashboard says so. |
 | `security.deps` | one of `warn` / `block` / `off` | `warn` | **New dependencies** — Packages an agent adds (manifests or install commands) are looked up on npm / PyPI: a name that doesn't exist (invented by the model), one first published under 30 days ago, or one a letter off a popular package. warn: the agent is told and the merge gate shows an amber row. block: the merge waits for you. |
 | `security.launch_watch` | one of `warn` / `off` | `warn` | **AI CLI launch alarm** — Every 30 s the daemon looks for an AI coding CLI (claude, codex, gemini …) started with its safety off by an install script — a known supply-chain attack. It raises a security alert; nothing is killed. The kit's own runs are never flagged. |
 | `security.quarantine.summarise` | bool | `False` | **Rewrite pulled-in issues before agents read them** — Issue and ticket text from GitHub, Linear or Jira is rewritten into plain requirements by a model with no tools (no files, shell or web) before any agent sees it. Uses one small Haiku call per issue; off = the text is fenced as quoted data instead. |

@@ -57,6 +57,41 @@ _SECRET_READ_RE = re.compile(r"\b(cat|type|more|less|head|tail|Get-Content|gc|cp
 
 
 
+# ---------- the guard when the daemon doesn't answer (v0.85.6) ----------
+ONFAILURE_MIN = (2, 1, 295)   # Claude Code's `onFailure` on hooks
+_WARNED: set = set()
+
+
+def guard_fails_closed(workdir: Path) -> tuple[bool, str]:
+    """(True, "") when this project's runs block a guarded tool call that the daemon couldn't answer; else (False, why).
+    Setting `security.guard_unreachable`: block (default) | allow. An older Claude Code can't block: the dashboard
+    raises one alert per daemon and project saying so."""
+    try:
+        from .config_file import load_config
+        mode = str(((load_config(workdir) or {}).get("security") or {}).get("guard_unreachable") or "block").lower()
+    except Exception:
+        mode = "block"
+    if mode == "allow":
+        return False, "security.guard_unreachable is allow"
+    from .claudebin import version
+    v = version()
+    if v is not None and tuple(v) >= ONFAILURE_MIN:
+        return True, ""
+    need = ".".join(map(str, ONFAILURE_MIN))
+    why = (f"Claude Code {'.'.join(map(str, v))} is older than {need}" if v else "Claude Code's version couldn't be read")
+    key = str(Path(workdir).resolve())
+    if key not in _WARNED:
+        _WARNED.add(key)
+        try:
+            from . import alerts
+            alerts.add(Path(workdir), "alert", "The guard lets tool calls through when the kit doesn't answer",
+                       f"{why}: when this daemon is busy, restarting or stopped, an agent's guarded tool calls run "
+                       f"unchecked. Update Claude Code (npm i -g @anthropic-ai/claude-code) to {need} or later.")
+        except Exception:
+            pass
+    return False, why
+
+
 # ---------- per-run settings file ----------
 def settings_for_run(workdir: Path, task_id: str, url: str, role: str = "", ticket_text: str = "") -> Path | None:
     """Write `.agentickit/hooks/<task>.json` (or `<task>-<role>.json` for a stage session, with that role's skill
@@ -74,6 +109,12 @@ def settings_for_run(workdir: Path, task_id: str, url: str, role: str = "", tick
     hooks["PreToolUse"] = [{"matcher": "Write|Edit|MultiEdit|NotebookEdit|WebSearch|WebFetch", "hooks": [http("PreToolUse", DATA_WAIT_S + 30 if _hold_all else 15)]},
                            # v0.58: a read of a tagged file can be held for your OK — that hook may wait much longer
                            {"matcher": "Read|Grep|Bash|PowerShell", "hooks": [http("PreToolUse", DATA_WAIT_S + 30)]}]
+    # v0.85.6 Claude Code lets a tool call through when an http hook times out, can't connect or gets a non-2xx
+    # answer — the guard would be off exactly when the daemon is busy, restarting or gone. onFailure: block closes it.
+    if guard_fails_closed(workdir)[0]:
+        for entry in hooks["PreToolUse"]:
+            for hk in entry["hooks"]:
+                hk["onFailure"] = "block"
     # v0.32 quarantine lint on web results; v0.34 every tool, so a message from the dashboard reaches the run at its next call
     hooks["PostToolUse"] = [{"matcher": "*", "hooks": [http("PostToolUse", 15)]}]
     hooks["PermissionRequest"] = [{"hooks": [http("PermissionRequest", PERMISSION_WAIT_S + 15)]}]

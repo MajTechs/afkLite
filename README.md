@@ -7,7 +7,7 @@ few questions the agents can't decide alone, and approve the merges.
 It runs against your own models: any OpenAI-style endpoint your organisation hosts. Nothing is sent anywhere except
 to the model endpoint you configure.
 
-Version **0.85.5** · beta. Built and maintained by Mohd Amir Javed. Issues and pull requests: https://github.com/MajTechs/afkLite
+Version **0.85.6** · beta. Built and maintained by Mohd Amir Javed. Issues and pull requests: https://github.com/MajTechs/afkLite
 
 ![The focus view: key numbers, the board, and NEEDS YOU with a merge to approve and decisions answered in place](docs/assets/focus-dark.png)
 
@@ -30,6 +30,26 @@ Version **0.85.5** · beta. Built and maintained by Mohd Amir Javed. Issues and 
 - **Learnings** — a mistake that repeats becomes a check; agents' skills are drafted from what they learned.
 - **PC-wide coordinator** — several projects on one machine share a cap on runs at once and a priority order.
 - **Docs → plan, reports, the AFK assistant chat, and other agent tools** (opencode, Codex, Qwen Code, Kimi Code…).
+
+## Why afkLite instead of a plain Opus or Sonnet session
+
+The model is the same. What changes is everything around it: the work is planned, contained, proven, guarded and
+kept track of, and you are asked only what only you can answer.
+
+| | A plain session | afkLite |
+|---|---|---|
+| **Planning** | You paste a task into a chat | A board and `BACKLOG.md` with epics, dependencies and priorities; your BRD / PRD / specs or GitHub, Jira and Notion items become tickets you review first |
+| **Running many** | One session at a time, on your checkout | One git worktree per ticket, several at once; auto-continue starts the next one when the fleet is idle, inside your hours, and stops before your plan's limit |
+| **Proof** | "It works" | Your tests and lint before every merge; tests written first must fail before the change; flags on weakened tests, tests not run after the last edit, and new `noqa` / `ts-ignore` shortcuts |
+| **Merging** | The agent commits where it is | Nothing lands without passing the checks and your approval on a merge card; "send back" returns it with your note |
+| **Security** | Claude Code's permission prompts | A guard on every tool call (destructive commands, git damage, credential reads, data sent out, download-and-run); secrets kept out of the agents' reach; outside text treated as data, not instructions; new packages looked up; security questions never answered for you |
+| **Your attention** | Every session asks you separately | One NEEDS YOU inbox: the same question on several tickets asked once, the cards that unblock most first, your touches per merged ticket counted |
+| **Memory** | `CLAUDE.md` | A project brain the agents read and write, and learnings: a mistake that repeats becomes a check |
+| **Models and cost** | One model, cost of this session | Standard or strong per project, effort per mode, your own gateway or local models per part, cost per ticket and per merged ticket |
+
+The price is time: on large tickets standard took more than twice as long as a plain Opus session (below). Several
+checks warn rather than block until you set them to block (Settings → Checks & security). Everything afkLite does,
+with its defaults: [docs/features.md](docs/features.md).
 
 ## Benchmark (December 2026)
 

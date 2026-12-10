@@ -800,6 +800,13 @@ FIELDS: list[dict] = [
          label="Command firewall",
          hint="Every agent shell command is read with ~, $HOME and %USERPROFILE% expanded: a delete of your home folder, a drive root, the repository root or anything outside the worktree, a move out of the worktree, or a script that does so is flagged. warn: the agent is told and a security event is logged. block: the command is denied.",
          help="Recursive deletes outside the worktree are always denied, whatever this says. Each run's starting state is kept as a git ref (refs/afk/snap/…) for 14 days, so a bad command can be undone."),
+    dict(path="security.guard_unreachable", tab="checks", kind="select", choices=["block", "allow"], default="block",
+         label="When the guard can't be asked",
+         hint="block: a guarded tool call (edits, reads, shell, web) that this daemon didn't answer — busy past the hook's "
+              "timeout, restarting or stopped — is refused, and the agent tries again. allow: it runs unchecked "
+              "(Claude Code's default). Needs Claude Code 2.1.295 or later; an older one can't block and the dashboard "
+              "says so.",
+         help="Set allow only if a slow daemon stalls runs and you accept that its guard is skipped meanwhile."),
     dict(path="security.deps", tab="checks", kind="select", choices=["warn", "block", "off"], default="warn",
          label="New dependencies",
          hint="Packages an agent adds (manifests or install commands) are looked up on npm / PyPI: a name that doesn't exist (invented by the model), one first published under 30 days ago, or one a letter off a popular package. warn: the agent is told and the merge gate shows an amber row. block: the merge waits for you.",
