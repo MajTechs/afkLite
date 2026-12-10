@@ -1,4 +1,4 @@
-# afkLite — configuration reference (v0.85.6)
+# afkLite — configuration reference (v0.85.7)
 
 Everything lives in `.agentickit/config.yaml` (plus `.agentickit/models.json`,
 `.agentickit/secrets.env`, `.agentickit/schedules.yaml`). Unknown keys are ignored, so a config

@@ -7,7 +7,7 @@ few questions the agents can't decide alone, and approve the merges.
 It runs against your own models: any OpenAI-style endpoint your organisation hosts. Nothing is sent anywhere except
 to the model endpoint you configure.
 
-Version **0.85.6** · beta. Built and maintained by Mohd Amir Javed. Issues and pull requests: https://github.com/MajTechs/afkLite
+Version **0.85.7** · beta. Built and maintained by Mohd Amir Javed. Issues and pull requests: https://github.com/MajTechs/afkLite
 
 ![The focus view: key numbers, the board, and NEEDS YOU with a merge to approve and decisions answered in place](docs/assets/focus-dark.png)
 
@@ -151,6 +151,9 @@ Screenshots are from a demo project; the merge card and today's merges in them a
 
 ## Licence
 
-Source-available under the [PolyForm Shield License 1.0.0](LICENSE): use it, change it for your own use, fork it to
-send pull requests. You may not sell it or build a competing product from it. Contributions need the
-[contributor agreement](CLA.md) (a bot asks once on your first pull request). Copyright Mohd Amir Javed.
+**Source-available and free to use** under the [PolyForm Shield License 1.0.0](LICENSE), not open source. Use it, change
+it for your own use, fork it to send pull requests. The one limit: you may not sell it or build a competing product
+from it.
+
+Issues and pull requests are welcome. Contributors sign a short [contributor agreement](CLA.md) once (a bot asks on
+your first pull request); [CONTRIBUTING.md](CONTRIBUTING.md) says how a pull request lands. Copyright Mohd Amir Javed.
